@@ -1265,3 +1265,46 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
     object-fit: cover; object-position: 50% 0%; border-radius: var(--radius);
   }
 }
+
+/* ===== Калькулятор, телефон (до 768px): всё с ценой помещается на один экран ===== */
+@media (max-width: 768px) {
+  .calc.section { padding-top: 44px; }
+  .calc .calc__eyebrow { font-size: 12px; margin-bottom: 6px; }
+  .calc .calc__title { font-size: 23px; line-height: 1.1; margin-bottom: 20px; }
+
+  /* подписи полей и расстояния между блоками */
+  .calc .field-group__label, .calc .field-group legend { font-size: 11px; letter-spacing: .14em; margin-bottom: 8px; }
+  .calc .room > .field-group > .field-group__label, .calc .room > fieldset > legend { margin-bottom: 8px; }
+  .calc .pair .field-group, .calc .room > .field-group, .calc .room > fieldset { margin-bottom: 16px; }
+
+  /* площадь: поле и слайдер в одну строку */
+  .calc .area-row { display: grid; grid-template-columns: 90px minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .calc .area-field { width: 90px; height: 44px; }
+  .calc .area-field input { font-size: 20px; height: 100%; padding: 0 20px 0 0; }
+  .calc .area-field__unit { right: 10px; font-size: 12px; }
+  .calc .area-slider { margin-top: 0; }
+  .calc .area-slider .range { height: 28px; margin-top: 8px; }
+  .calc .range__scale, .calc .area-slider .range__scale { font-size: 11px; margin-top: 0; }
+
+  /* переключатели «Вид потолка», «Класс», «Полотно» */
+  .calc .segmented, .calc .pair .segmented, .calc .room > .field-group .segmented { height: 44px; }
+  .calc .segmented__item > span, .calc .pair .segmented__item > span, .calc [data-canvas-options] .segmented__item > span { font-size: 13px; padding: 0 8px; }
+  .calc [data-canvas-options] { height: auto; border-radius: 22px; }
+  .calc [data-canvas-options] .segmented__item > span { height: 38px; }
+
+  /* пояснения под переключателями — мелко, в одну строку */
+  .calc .kind-hint, .calc .pair .kind-hint, .calc .room > .field-group .kind-hint { font-size: 12px; line-height: 1.3; min-height: 0; margin-top: 6px; }
+  .calc [data-kind-hint], .calc [data-class-hint] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* «Уточнить расчёт» — компактнее */
+  .calc .room__toggle { font-size: 15px; padding: 8px 0; margin-top: 0; }
+  .calc .room__chevron { width: 20px; height: 20px; }
+
+  /* цена и кнопка сразу под переключателями */
+  .calc .calc__result { margin-top: 8px; padding: 16px 18px; }
+  .calc .calc__result-label { font-size: 11px; margin-bottom: 6px; }
+  .calc .calc__total { font-size: 34px; margin-bottom: 6px; }
+  .calc .calc__summary { font-size: 12px; line-height: 1.4; margin: 0 0 10px; }
+  .calc .calc__disclaimer { font-size: 11px; line-height: 1.4; padding-top: 10px; margin-bottom: 12px; }
+  .calc .calc__result .btn { font-size: 16px; height: 48px; }
+}
