@@ -282,7 +282,22 @@ $$('dialog.modal').forEach(dlg => {
       $('.svc__btn', item).setAttribute('aria-expanded', String(on));
     });
     photos.forEach((p, i) => p.classList.toggle('is-active', i === index));
+    placeMedia();
   };
+
+  // телефон: картинка стоит прямо над заголовком выбранного пункта; на десктопе — на своём месте слева
+  const media = $('.svc__media');
+  const home = media ? { parent: media.parentNode, next: media.nextSibling } : null;
+  const placeMedia = () => {
+    if (!media) return;
+    if (mobile.matches) {
+      const active = items.find(it => it.classList.contains('is-active'));
+      if (active && media.parentNode !== active) active.insertBefore(media, $('.svc__btn', active));
+    } else if (media.parentNode !== home.parent) {
+      home.parent.insertBefore(media, home.next);
+    }
+  };
+  mobile.addEventListener('change', placeMedia);
 
   items.forEach((item, i) => {
     const btn = $('.svc__btn', item);
@@ -291,14 +306,16 @@ $$('dialog.modal').forEach(dlg => {
     btn.addEventListener('click', () => {
       activate(i);
       if (!mobile.matches) return;
-      // телефон: верх картинки ставим сразу под шапкой; если картинка и так целиком на экране — не прокручиваем
-      const media = $('.svc__media');
+      // телефон: после схлопывания прежнего пункта плавно прокручиваем так, чтобы верх картинки оказался сразу под шапкой
+      // (картинка и заголовок выбранного пункта видны вместе)
       if (!media) return;
-      const headerH = $('.header')?.offsetHeight || 72;
-      const r = media.getBoundingClientRect();
-      if (r.top >= headerH && r.bottom <= window.innerHeight) return;
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: window.scrollY + r.top - headerH, behavior: reduce ? 'auto' : 'smooth' });
+      setTimeout(() => {
+        const headerH = $('.header')?.offsetHeight || 72;
+        const top = media.getBoundingClientRect().top - headerH;
+        if (Math.abs(top) < 4) return;
+        window.scrollTo({ top: window.scrollY + top, behavior: reduce ? 'auto' : 'smooth' });
+      }, reduce ? 0 : 520);
     });
   });
   activate(0);

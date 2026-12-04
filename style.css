@@ -1407,3 +1407,9 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 @media (max-width: 768px) {
   .modal--zamer .modal__title { font-size: clamp(17px, calc((100vw - 74px) / 12.8), 28px); padding-right: 0; }   /* под крестиком заголовка нет: он ниже подписи */
 }
+
+/* «Что мы делаем», телефон: картинка стоит внутри пункта, над его заголовком — небольшой отступ от предыдущего пункта */
+@media (max-width: 768px) { .svc__item > .svc__media { margin-top: 12px; } }
+
+/* «Тканевые потолки»: показываем кадр целиком (зум аут), без обрезки; фон — подложка блока */
+.svc__photo--fabric { object-fit: contain; object-position: 50% 50%; }
