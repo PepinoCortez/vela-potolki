@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=139">
+  <link rel="stylesheet" href="style.css?v=140">
 </head>
 <body class="page-privacy">
   <header class="header is-scrolled">
@@ -19,7 +19,7 @@
       <a href="index.html" class="logo" aria-label="VELA — на главную">
         <span class="logo__text"><span class="logo__name"><span>V</span><span>E</span><span>L</span><span>A</span></span><span class="logo__sub">натяжные потолки</span></span>
       </a>
-      <a class="btn btn--ghost btn--sm" href="index.html">На главную</a>
+      <a class="page-close" href="index.html" aria-label="Закрыть" data-close-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg></a>
     </div>
   </header>
 
@@ -62,5 +62,12 @@
       <p>9.2. Вопросы по обработке персональных данных направляйте на e-mail info@vela-potolki.ru.</p>
     </div>
   </main>
+<script>
+  // «×»: назад, если пришли с сайта; при прямом открытии — на главную
+  document.querySelector('[data-close-page]').addEventListener('click', function (e) {
+    var same = document.referrer && new URL(document.referrer).origin === location.origin;
+    if (same && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+</script>
 </body>
 </html>

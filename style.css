@@ -1468,3 +1468,12 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .price-strip__btn { height: 32px; padding: 0 16px; border-radius: 999px; background: var(--caramel); color: var(--on-accent); font-size: 14px; }
 }
 @media (min-width: 769px) { .price-strip { display: none !important; } }
+
+/* ===== privacy.html: «×» в шапке (как крестик окна заявки) ===== */
+.page-close {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: transparent; border: 1px solid var(--line-light); color: var(--cocoa);
+  transition: border-color .4s var(--ease);
+}
+.page-close svg { width: 18px; height: 18px; }
+.page-close:hover { border-color: var(--cocoa); }
