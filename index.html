@@ -284,35 +284,35 @@
       </div>
     </div>
 
-    <!-- ПОРТФОЛИО: фото лежат в assets/works/ (work-1.jpg … work-4.jpg); подписи и цитаты — заглушки -->
+    <!-- ПОРТФОЛИО: фото лежат в assets/works/ (portfolio-1.jpg … portfolio-4.jpg); подписи и цитаты — заглушки -->
     <div class="container">
       <div class="works-grid">
         <article class="work-card reveal">
-          <div class="work-card__media"><img class="work-photo work-photo--1" src="assets/works/work-1.jpg?v=3" alt="Ремонт квартиры: спальня с подсветкой по периметру потолка" width="1000" height="1250" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Прихожая: магнитные треки со световыми линиями на потолке"><img class="work-photo work-photo--1" src="assets/works/portfolio-1.jpg?v=1" alt="Прихожая: магнитные треки со световыми линиями на потолке" width="840" height="1200" loading="lazy" decoding="async"></div>
           <div class="work-card__body">
-            <p class="work-card__title">[__] м² · [Вид] · [Класс]</p>
+            <p class="work-card__title">12 м² · Прихожая · Магнитные треки со световыми линиями · Премиум</p>
           </div>
         </article>
         <article class="work-card reveal">
-          <div class="work-card__media"><img class="work-photo work-photo--2" src="assets/works/work-2.jpg?v=3" alt="Гостиная: потолок с трековыми светильниками" width="1000" height="1250" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Гостиная: два магнитных трека со спотами"><img class="work-photo work-photo--2" src="assets/works/portfolio-2.jpg?v=1" alt="Гостиная: два магнитных трека со спотами" width="736" height="920" loading="lazy" decoding="async"></div>
           <div class="work-card__body">
-            <p class="work-card__title">[__] м² · [Вид] · [Класс]</p>
+            <p class="work-card__title">28 м² · Гостиная · Два магнитных трека со спотами · Премиум</p>
           </div>
         </article>
         <article class="work-card reveal">
-          <div class="work-card__media"><img class="work-photo work-photo--3" src="assets/works/work-3.jpg?v=3" alt="Гостиная: потолок с трековой системой света" width="1000" height="1250" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Холл: трек и встроенные карданные светильники"><img class="work-photo work-photo--3" src="assets/works/portfolio-3.jpg?v=1" alt="Холл: трек и встроенные карданные светильники" width="736" height="1051" loading="lazy" decoding="async"></div>
           <div class="work-card__body">
-            <p class="work-card__title">[__] м² · [Вид] · [Класс]</p>
+            <p class="work-card__title">15 м² · Холл · Трек + встроенные карданные светильники · Комфорт</p>
           </div>
         </article>
         <article class="work-card reveal">
-          <div class="work-card__media"><img class="work-photo work-photo--4" src="assets/works/work-4.jpg?v=1" alt="Прихожая: потолок с трековой системой света и встроенными светильниками" width="1050" height="1400" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Прихожая: парящий потолок с контурной подсветкой"><img class="work-photo work-photo--4" src="assets/works/portfolio-4.jpg?v=1" alt="Прихожая: парящий потолок с контурной подсветкой" width="736" height="1104" loading="lazy" decoding="async"></div>
           <div class="work-card__body">
-            <p class="work-card__title">[__] м² · [Вид] · [Класс]</p>
+            <p class="work-card__title">9 м² · Прихожая · Парящий потолок с контурной подсветкой · Комфорт</p>
           </div>
         </article>
       </div>
-      <a class="works__cta" href="#" data-open-request="plain">Обсудить ваш проект <span aria-hidden="true">→</span></a>
+      <button type="button" class="btn btn--primary works__cta" data-open-request="plain">Обсудить ваш проект <span aria-hidden="true">→</span></button>
     </div>
   </section>
 
@@ -540,6 +540,15 @@
     </label>
     <p class="form__status" role="status" aria-live="polite"></p>
   </form>
+</dialog>
+
+<!-- ===== ЛАЙТБОКС: фото портфолио крупно ===== -->
+<dialog class="lightbox" id="lightbox" aria-label="Фото работы">
+  <button class="lightbox__close" type="button" aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  <figure class="lightbox__fig">
+    <img class="lightbox__img" src="" alt="">
+    <figcaption class="lightbox__cap"></figcaption>
+  </figure>
 </dialog>
 
 <!-- ===== ОКНО БЕСПЛАТНОГО ЗАМЕРА (стиль финальной секции) ===== -->

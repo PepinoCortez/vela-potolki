@@ -240,6 +240,30 @@ $$('dialog.modal').forEach(dlg => {
   }));
 })();
 
+/* ---------- Лайтбокс: фото портфолио крупно (закрытие: клик, крестик, Esc) ---------- */
+(() => {
+  const dlg = $('#lightbox');
+  if (!dlg) return;
+  const img = $('.lightbox__img', dlg), cap = $('.lightbox__cap', dlg);
+  const open = media => {
+    const src = $('img', media);
+    img.src = src.currentSrc || src.src;
+    img.alt = src.alt;
+    cap.textContent = $('.work-card__title', media.closest('.work-card'))?.textContent || '';
+    dlg.showModal();
+    document.body.classList.add('is-locked');
+  };
+  $$('[data-lightbox]').forEach(media => {
+    media.addEventListener('click', () => open(media));
+    media.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(media); } });
+  });
+  dlg.addEventListener('click', () => dlg.close());   // клик в любом месте (и по крестику) закрывает
+  dlg.addEventListener('close', () => {
+    img.src = '';
+    if (!$$('dialog.modal').some(d => d.open)) document.body.classList.remove('is-locked');
+  });
+})();
+
 /* ---------- Решения: список услуг + большое фото справа ----------
    Активная строка раскрывает описание, фото справа плавно меняется.
    Десктоп: наведение мыши, телефон: нажатие. Первая строка активна по умолчанию. */
