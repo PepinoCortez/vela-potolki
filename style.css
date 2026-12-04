@@ -1403,6 +1403,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .svc__photo { object-position: 50% 0%; }
 }
 
-/* ===== Окна заявки (замер, из калькулятора), телефон (до 768px): только размер заголовка ===== */
-@media (max-width: 768px) { .modal--zamer .modal__title { font-size: 20px; } }   /* 2 строки на 375px */
-@media (max-width: 359px) { .modal--zamer .modal__title { font-size: 17px; } }   /* совсем узкие экраны: тоже 2 строки */
+/* ===== Окна заявки (замер, из калькулятора), телефон (до 768px): крупный заголовок строго в 2 строки ===== */
+@media (max-width: 768px) {
+  .modal--zamer .modal__title { font-size: clamp(17px, calc((100vw - 74px) / 12.8), 28px); padding-right: 0; }   /* под крестиком заголовка нет: он ниже подписи */
+}
