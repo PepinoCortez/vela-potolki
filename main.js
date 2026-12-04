@@ -72,6 +72,25 @@ const fmt = n => Math.round(n).toLocaleString('ru-RU');
   addEventListener('pointerdown', () => root.classList.remove('is-kbd'), true);
 })();
 
+/* ---------- Переходы по якорям без «#…» в адресе ----------
+   Раньше после клика по «Цены» в адресе оставалось #calculator, и обновление страницы
+   снова бросало к калькулятору. Теперь прокручиваем сами, а адрес остаётся чистым. */
+(() => {
+  const clean = () => history.replaceState(null, '', location.pathname + location.search);
+  if (location.hash) clean();
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    const id = decodeURIComponent(a.getAttribute('href').slice(1));
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target && id !== 'top') return;
+    e.preventDefault();
+    if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+})();
+
 /* ---------- Безопасная работа с localStorage ---------- */
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
