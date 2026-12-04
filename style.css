@@ -1447,28 +1447,6 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 /* ===== Калькулятор: подсказка под площадью (все экраны) ===== */
 .area-hint { margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted-dark); }
 .txt-mob { display: none; }
-
-/* ===== Полоска с ценой над нижней панелью (только телефон) ===== */
-.price-strip { display: none; }
-@media (max-width: 768px) {
-  .txt-desk { display: none; }
-  .txt-mob { display: inline; }
-  .price-strip {
-    position: fixed; left: 8px; right: 8px; z-index: 39;
-    bottom: calc(80px + env(safe-area-inset-bottom));
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    height: 44px; padding: 0 6px 0 18px; border-radius: 999px;
-    background: #3B3029; color: #F7F2EA; box-shadow: 0 6px 18px rgba(59, 48, 41, .28);
-    opacity: 0; transform: translateY(8px); pointer-events: none;
-    transition: opacity .25s var(--ease), transform .25s var(--ease);
-  }
-  .price-strip[hidden] { display: none; }
-  .price-strip.is-on { opacity: 1; transform: none; pointer-events: auto; }
-  .price-strip__sum { font-size: 17px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .price-strip__btn { height: 32px; padding: 0 16px; border-radius: 999px; background: var(--caramel); color: var(--on-accent); font-size: 14px; }
-}
-@media (min-width: 769px) { .price-strip { display: none !important; } }
-
 /* ===== privacy.html: «×» в шапке (как крестик окна заявки) ===== */
 .page-close {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
