@@ -1363,3 +1363,33 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   /* ИНН и ОГРНИП — не ссылки: без подчёркивания и без автоссылок iOS */
   .footer__bottom .nowrap { text-decoration: none; border: 0; color: inherit; }
 }
+
+/* ===== Мобильная шапка (до 768px): без иконки телефона ===== */
+@media (max-width: 768px) { .header__call { display: none; } }
+
+/* ===== Шторка «Написать» (нижняя панель, до 899px) ===== */
+.sheet { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: none; padding: 0; border: 0; background: transparent; color: var(--cocoa); overflow: visible; }
+.sheet:not([open]) { display: none; }
+.sheet::backdrop { background: rgba(59, 48, 41, .55); opacity: 0; transition: opacity .35s var(--ease); }
+.sheet.is-visible::backdrop { opacity: 1; }
+.sheet__panel {
+  position: relative; background: var(--cream); border-radius: 24px 24px 0 0;
+  padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+  transform: translateY(100%); transition: transform .38s var(--ease); touch-action: none;
+}
+.sheet.is-visible .sheet__panel { transform: none; }
+.sheet__panel.is-dragging { transition: none; }
+.sheet__grab { width: 40px; height: 4px; margin: 0 auto 14px; border-radius: 4px; background: rgba(59, 48, 41, .22); }
+.sheet__close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line-light); border-radius: 50%; color: var(--cocoa); background: transparent; }
+.sheet__close svg { width: 16px; height: 16px; }
+.sheet__title { font-size: 18px; font-weight: 400; margin: 0 40px 14px 4px; }
+.sheet__links { display: grid; gap: 10px; }
+.sheet__link { display: flex; align-items: center; gap: 16px; min-height: 68px; padding: 10px 16px; border: 1px solid var(--line-light); border-radius: 18px; background: #fff; color: var(--cocoa); }
+.sheet__link:active { background: var(--latte); }
+.sheet__icon { flex: none; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; }
+.sheet__icon svg { display: block; width: 100%; height: 100%; }
+.sheet__text { display: grid; gap: 2px; }
+.sheet__name { font-size: 18px; font-weight: 500; line-height: 1.2; }
+.sheet__sub { font-size: 13px; color: var(--taupe); }
+@media (min-width: 900px) { .sheet { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sheet__panel, .sheet::backdrop { transition: none; } }

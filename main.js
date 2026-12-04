@@ -711,12 +711,74 @@ $$('.acc').forEach(item => {
     toggle.setAttribute('aria-expanded', String(open));
   };
   toggle.addEventListener('click', e => { e.stopPropagation(); set(!box.classList.contains('is-open')); });
+  // кнопки «Написать»: на десктопе открывают плавающий список, на телефоне — шторку (см. ниже)
   $$('[data-messenger-toggle]').forEach(b => b.addEventListener('click', e => {
+    if (window.matchMedia('(max-width: 899px)').matches) return;
     e.stopPropagation();
     set(!box.classList.contains('is-open'));
   }));
+
   document.addEventListener('click', e => { if (!box.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+})();
+
+/* ---------- Шторка «Написать»: открывается кнопкой в нижней панели ----------
+   Закрытие: крестик, тап по фону, свайп вниз, Esc. */
+(() => {
+  const dlg = $('#msg-sheet');
+  if (!dlg) return;
+  const panel = $('.sheet__panel', dlg);
+  let closing = false;
+
+  const open = () => {
+    if (dlg.open) return;
+    closing = false;
+    panel.style.transform = '';
+    dlg.showModal();
+    document.body.classList.add('is-locked');
+    void panel.offsetHeight;   // фиксируем исходное положение, чтобы шторка выехала плавно
+    dlg.classList.add('is-visible');
+  };
+  const close = () => {
+    if (!dlg.open || closing) return;
+    closing = true;
+    panel.classList.remove('is-dragging');
+    panel.style.transform = '';
+    dlg.classList.remove('is-visible');
+    setTimeout(() => { dlg.close(); finish(); }, reduceMotion ? 0 : 380);
+  };
+  const finish = () => {
+    closing = false;
+    dlg.classList.remove('is-visible');
+    if (!$$('dialog.modal').some(d => d.open)) document.body.classList.remove('is-locked');
+  };
+  dlg.addEventListener('close', finish);
+  dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });                 // Esc
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });               // тап по фону
+  $('.sheet__close', dlg).addEventListener('click', close);
+  $$('.sheet__link', dlg).forEach(a => a.addEventListener('click', () => setTimeout(close, 150)));
+  $$('[data-messenger-toggle]').forEach(b => b.addEventListener('click', e => { if (!window.matchMedia('(max-width: 899px)').matches) return; e.stopPropagation(); open(); }));
+
+  // свайп вниз
+  let startY = null, dy = 0, startT = 0, dragging = false;
+  panel.addEventListener('pointerdown', e => { startY = e.clientY; dy = 0; startT = e.timeStamp; dragging = false; });
+  panel.addEventListener('pointermove', e => {
+    if (startY === null) return;
+    dy = Math.max(0, e.clientY - startY);
+    if (!dragging && dy > 6) { dragging = true; panel.classList.add('is-dragging'); try { panel.setPointerCapture(e.pointerId); } catch (_) {} }
+    if (dragging) panel.style.transform = `translateY(${dy}px)`;
+  });
+  const end = e => {
+    if (startY === null) return;
+    const speed = dy / Math.max(1, e.timeStamp - startT);
+    const was = dragging;
+    startY = null; dragging = false;
+    if (!was) return;
+    panel.classList.remove('is-dragging');
+    if (dy > 90 || speed > 0.6) close(); else panel.style.transform = '';
+  };
+  panel.addEventListener('pointerup', end);
+  panel.addEventListener('pointercancel', end);
 })();
 
 /* ---------- Cookie-уведомление ----------
