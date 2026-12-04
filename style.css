@@ -1250,3 +1250,18 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 /* «Наши работы»: подпись в две строки + плашка класса на фото */
 .work-card__title { color: var(--night); }
 .work-card__sub { margin-top: 4px; font-size: 14px; line-height: 1.4; color: var(--grey); }
+
+/* «Что мы делаем»: обёртка раскрывающегося блока (схлопывание строки 0fr → 1fr) */
+.svc__inner { overflow: hidden; min-height: 0; }
+.svc__item-photo { display: none; }
+
+/* Телефон (до 768px): общей картинки над списком нет, фото пункта — внутри раскрытого пункта, под описанием */
+@media (max-width: 768px) {
+  .svc__media { display: none; }
+  .section.solutions { padding-top: var(--section) !important; }
+  .svc__content { padding-top: 0; }
+  .svc__item-photo {
+    display: block; width: 100%; height: 220px; margin: 4px 0 22px;
+    object-fit: cover; object-position: 50% 0%; border-radius: var(--radius);
+  }
+}

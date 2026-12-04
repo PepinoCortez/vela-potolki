@@ -273,6 +273,7 @@ $$('dialog.modal').forEach(dlg => {
   const photos = $$('.svc__photo');
   if (!items.length) return;
   const hoverable = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const mobile = window.matchMedia('(max-width: 768px)');
 
   const activate = index => {
     items.forEach((item, i) => {
@@ -287,7 +288,19 @@ $$('dialog.modal').forEach(dlg => {
     const btn = $('.svc__btn', item);
     item.addEventListener('mouseenter', () => { if (hoverable.matches) activate(i); });
     btn.addEventListener('focus', () => activate(i));
-    btn.addEventListener('click', () => activate(i));
+    btn.addEventListener('click', () => {
+      activate(i);
+      if (!mobile.matches) return;
+      // телефон: после схлопывания прежнего пункта заголовок нового ставим вверх экрана (под шапкой), если он ушёл
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => {
+        const headerH = $('.header')?.offsetHeight || 72;
+        const top = btn.getBoundingClientRect().top;
+        if (top < headerH || top > window.innerHeight * 0.6) {
+          window.scrollTo({ top: window.scrollY + top - headerH - 8, behavior: reduce ? 'auto' : 'smooth' });
+        }
+      }, reduce ? 0 : 520);
+    });
   });
   activate(0);
 })();
