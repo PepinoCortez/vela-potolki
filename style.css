@@ -1308,3 +1308,30 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .calc .calc__disclaimer { font-size: 11px; line-height: 1.4; padding-top: 10px; margin-bottom: 12px; }
   .calc .calc__result .btn { font-size: 16px; height: 48px; }
 }
+
+/* ===== Телефон (до 768px): компактные секции ===== */
+@media (max-width: 768px) {
+  :root {
+    --fs-h2: min(4.9vw, 28px);   /* заголовки секций ~ в 1.4 раза меньше */
+    --slide-gap: 28px;           /* вертикальные отступы секций — вдвое меньше */
+    --section: 44px;
+    --gap-head: 28px;            /* заголовок → содержимое */
+  }
+  .h2 { margin-bottom: 16px; }
+  .section.reviews-section { padding-top: 28px !important; padding-bottom: 48px !important; }
+  .section.faq { padding-top: 28px !important; padding-bottom: 28px !important; }
+  .section.solutions { padding-top: 28px !important; padding-bottom: 28px !important; }
+  .section-arc { height: 40px; }
+  .reviews { margin-bottom: 24px; }
+  .works__cta, .works__cta.btn { margin-top: 24px; }
+  .footer { padding-top: 32px; }
+
+  /* «Как мы работаем»: номер и название в одной строке, описание под названием */
+  .steps { gap: 24px; margin-bottom: 0; }
+  .steps::before { top: 13px; bottom: 13px; }
+  .step { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: baseline; }
+  .step::before { top: 8px; }   /* кружок — по центру строки с номером */
+  .step__num { font-size: 18px; font-weight: 300; letter-spacing: 0; margin-bottom: 0; }
+  .step__title { font-size: 18px; line-height: 1.3; margin-bottom: 0; }
+  .step__text { grid-column: 2; margin-top: 4px; max-width: none; font-size: 14px; line-height: 1.5; }
+}
