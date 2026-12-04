@@ -1411,8 +1411,8 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 /* «Что мы делаем», телефон: картинка стоит внутри пункта, над его заголовком — небольшой отступ от предыдущего пункта */
 @media (max-width: 768px) { .svc__item > .svc__media { margin-top: 12px; } }
 
-/* «Тканевые потолки»: показываем кадр целиком (зум аут), без обрезки; фон — подложка блока */
-.svc__photo--fabric { object-fit: contain; object-position: 50% 50%; }
+/* «Тканевые потолки»: cover без масштабирования, линия стыка потолка и стены — по центру кадра */
+.svc__photo--fabric { object-fit: cover; object-position: 50% 45%; transform: none; }
 
 /* Финальная секция «Заявка на замер», телефон: крупный заголовок строго в 2 строки (общий размер h2 на телефоне мельче) */
 @media (max-width: 768px) { .final .h2 { font-size: clamp(20px, calc((100vw - 32px) / 12.4), 40px); } }
