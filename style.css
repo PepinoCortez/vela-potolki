@@ -1394,3 +1394,11 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 .sheet__sub { font-size: 13px; color: var(--taupe); }
 @media (min-width: 900px) { .sheet { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .sheet__panel, .sheet::backdrop { transition: none; } }
+
+/* ===== «Что мы делаем», телефон: заголовок → картинка (с отступами и скруглением) → список ===== */
+@media (max-width: 899px) {
+  .section.solutions { padding-top: 28px !important; }
+  .svc__content { padding-top: 0; }
+  .svc__media { height: 240px; margin: 0 0 20px; border-radius: var(--radius); }
+  .svc__photo { object-position: 50% 0%; }
+}
