@@ -1413,3 +1413,6 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 
 /* «Тканевые потолки»: показываем кадр целиком (зум аут), без обрезки; фон — подложка блока */
 .svc__photo--fabric { object-fit: contain; object-position: 50% 50%; }
+
+/* Финальная секция «Заявка на замер», телефон: крупный заголовок строго в 2 строки (общий размер h2 на телефоне мельче) */
+@media (max-width: 768px) { .final .h2 { font-size: clamp(20px, calc((100vw - 32px) / 12.4), 40px); } }
