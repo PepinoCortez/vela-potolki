@@ -1,0 +1,715 @@
+/* =========================================================
+   VELA — скрипты сайта. Без зависимостей.
+   ========================================================= */
+
+/* ---------- АДРЕС ОБЛАЧНОЙ ФУНКЦИИ ----------
+   Сюда уходят заявки. Вставьте адрес из консоли Yandex Cloud (поле «Ссылка для вызова»). */
+const FORM_ENDPOINT = 'https://functions.yandexcloud.net/d4eoslhr7b17fgsm3c7k';
+
+/* ---------- ЦЕНЫ КАЛЬКУЛЯТОРА ----------
+   Все суммы — в рублях. null означает «цена пока неизвестна»: такая позиция
+   просто не прибавляется к сумме (никаких пометок на сайте для неё нет).
+   Итог — «от N ₽», где N — сумма известных цен (пока ничего не задано, это «от 0 ₽»).
+   Впишите числа вместо null.
+   Периметр комнаты (нужен для монтажа в плитку) = 4 × √площадь, округлённый вверх. */
+const PRICES = {
+  // Цена потолка ЗА м² ПОД КЛЮЧ (полотно + профиль + 4 угла + монтаж):
+  // ceilingPrices[вид потолка][класс]. На карточках классов цена не показывается: итог зависит от допов.
+  ceilingPrices: {
+    classic:  { standard: null, premium: null, deluxe: null },   // Классический
+    shadow:   { standard: null, premium: null, deluxe: null },   // Теневой
+    floating: { standard: null, premium: null, deluxe: null }    // Парящий с подсветкой (лента включена)
+  },
+
+  spotLight: null,        // светильник, ₽ за шт.
+  wiringPerPoint: null,   // протяжка электрики, ₽ за одну точку (светильник)
+
+  // Дополнительный угол сверх четырёх, ₽ за шт. — зависит от вида потолка
+  extraCorner: { classic: null, shadow: null, floating: null },
+
+  pipeBypass: null,         // обход трубы, ₽ за шт.
+  curtainPerMeter: null,    // скрытый карниз, ₽ за п.м
+  lightLinesPerMeter: null, // световая линия, ₽ за п.м
+  tracksPerMeter: null,     // трек (шинопровод), ₽ за п.м
+
+  tilePerMeter: 500,        // монтаж по плитке / керамограниту, ₽ за п.м периметра
+  highCeiling: null,        // высота потолка больше 3 м, надбавка ₽ за м² площади
+  dismantling: null         // демонтаж старого потолка, ₽ за м² площади
+};
+
+/* Названия и подсказки (текст, не цены): можно менять свободно */
+const CEILING_KINDS = {
+  classic:  { label: 'Классический',         hint: 'Обычный профиль' },
+  shadow:   { label: 'Теневой',              hint: 'Потолок отступает от стены тонкой тенью' },
+  floating: { label: 'Парящий', hint: 'Светится по периметру, лента включена' }
+};
+const CANVAS_TYPES = {
+  matte:  { label: 'Матовое',    hint: 'Как идеально ровная побелка' },
+  satin:  { label: 'Сатиновое',  hint: 'Мягкий перламутровый отблеск' },
+  glossy: { label: 'Глянцевое',  hint: 'Отражает свет, визуально выше потолок' },
+  fabric: { label: 'Тканевое',   hint: 'Фактура ткани, дышащий материал' }
+};
+const CEILING_CLASSES = {
+  standard: { label: 'Стандарт', tagline: 'Надёжные материалы по доступной цене' },
+  premium:  { label: 'Премиум',  tagline: 'Оптимальное качество и цена' },
+  deluxe:   { label: 'Делюкс',   tagline: 'Лучшие материалы и сложные решения' }
+};
+
+document.documentElement.classList.add('js');
+
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+
+/* ---------- Кольцо фокуса только при управлении с клавиатуры ----------
+   Класс is-kbd на <html> включается при Tab/стрелках/пробеле и снимается при клике мышью или касании. */
+(() => {
+  const root = document.documentElement;
+  addEventListener('keydown', e => {
+    if (['Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) root.classList.add('is-kbd');
+  }, true);
+  addEventListener('pointerdown', () => root.classList.remove('is-kbd'), true);
+})();
+
+/* ---------- Безопасная работа с localStorage ---------- */
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* приватный режим */ } }
+};
+
+/* ---------- 1. Шапка: фон при прокрутке, кнопка «Бесплатный замер» после первого экрана ---------- */
+(() => {
+  const header = $('#header');
+  const hero = $('.hero');
+  const onScroll = () => {
+    const y = window.scrollY;
+    header.classList.toggle('is-scrolled', y > 40);
+    const heroEnd = hero ? hero.offsetHeight - header.offsetHeight : 0;
+    header.classList.toggle('is-past-hero', y > heroEnd);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+})();
+
+/* ---------- Мобильное меню ---------- */
+(() => {
+  const burger = $('.burger');
+  const menu = $('#mobile-menu');
+  const header = $('#header');
+  let open = false;
+
+  const set = state => {
+    open = state;
+    burger.setAttribute('aria-expanded', String(state));
+    burger.setAttribute('aria-label', state ? 'Закрыть меню' : 'Открыть меню');
+    // если под меню уже открылось модальное окно (например, «Бесплатный замер» из пункта меню),
+    // не снимаем блокировку прокрутки раньше времени — её снимет закрытие самого окна
+    document.body.classList.toggle('is-locked', state || $$('dialog.modal').some(d => d.open));
+    header.classList.toggle('is-menu', state);
+    if (state) {
+      menu.hidden = false;
+      requestAnimationFrame(() => menu.classList.add('is-open'));
+    } else {
+      menu.classList.remove('is-open');
+      setTimeout(() => { if (!open) menu.hidden = true; }, 500);
+    }
+  };
+
+  burger.addEventListener('click', () => set(!open));
+  menu.addEventListener('click', e => { if (e.target.closest('a, [data-open-zamer]')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) set(false); });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', e => { if (e.matches && open) set(false); });
+})();
+
+/* ---------- Появление при прокрутке ---------- */
+(() => {
+  const items = $$('.reveal');
+  if (!('IntersectionObserver' in window) || reduceMotion) {
+    items.forEach(el => el.classList.add('is-visible'));
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  items.forEach(el => io.observe(el));
+})();
+
+/* ---------- Модальные окна (нативный <dialog>) ---------- */
+const modal = {
+  open(dlg) {
+    if (!dlg.open) dlg.showModal();
+    document.body.classList.add('is-locked');
+  },
+  close(dlg) {
+    if (dlg.open) dlg.close();
+  }
+};
+$$('dialog.modal').forEach(dlg => {
+  dlg.addEventListener('close', () => {
+    if (!$$('dialog.modal').some(d => d.open)) document.body.classList.remove('is-locked');
+  });
+  // клик по подложке закрывает окно
+  dlg.addEventListener('click', e => { if (e.target === dlg) modal.close(dlg); });
+  $$('[data-close]', dlg).forEach(btn => btn.addEventListener('click', () => modal.close(dlg)));
+});
+
+/* ---------- Общая форма заявки ----------
+   Один шаблон (#lead-form-template) подставляется в окно «Бесплатный замер»
+   и в финальную секцию. */
+(() => {
+  const tpl = $('#lead-form-template');
+  if (!tpl) return;
+  $$('[data-lead-mount]').forEach(mount => {
+    const form = tpl.content.firstElementChild.cloneNode(true);
+    $('input[name="source"]', form).value = mount.dataset.source || '';
+    // окно заявки из калькулятора: после телефона добавляется поле адреса, кнопка называется иначе
+    if ('address' in mount.dataset) {
+      form.classList.add('form--request');
+      const phoneField = $('input[name="phone"]', form).closest('.input');
+      const err = document.createElement('span');
+      err.className = 'input__error';
+      err.textContent = 'Проверьте номер телефона';
+      phoneField.appendChild(err);
+      const addr = document.createElement('label');
+      addr.className = 'input';
+      addr.innerHTML = '<span class="input__label">Адрес</span><input type="text" name="address" autocomplete="street-address" placeholder="Улица, дом или район">';
+      phoneField.after(addr);
+      form.dataset.successMessage = 'Спасибо! Мы свяжемся с вами в ближайшее время';
+    }
+    if (mount.dataset.submit) $('button[type="submit"]', form).textContent = mount.dataset.submit;
+    if (mount.classList.contains('lead-panel')) mount.appendChild(form);
+    else mount.replaceWith(form);
+  });
+})();
+
+/* ---------- Окно «Бесплатный замер» ---------- */
+(() => {
+  const dlg = $('#zamer-modal');
+  if (!dlg) return;
+  const form = $('form', dlg);
+  const status = $('.form__status', dlg);
+  const details = $('input[name="details"]', dlg);
+  $$('[data-open-zamer]').forEach(btn => btn.addEventListener('click', () => {
+    form.classList.remove('is-sent');
+    status.textContent = '';
+    details.value = 'withCalc' in btn.dataset ? `Расчёт: ${calc.summary()}` : '';
+    modal.open(dlg);
+    dlg.focus(); // фокус на само окно, а не на крестик — без кольца фокуса вокруг кнопки
+  }));
+})();
+
+/* ---------- Окно заявки из калькулятора ---------- */
+(() => {
+  const dlg = $('#request-modal');
+  if (!dlg) return;
+  const form = $('form', dlg);
+  const status = $('.form__status', dlg);
+  const details = $('input[name="details"]', dlg);
+  const recap = $('[data-recap]', dlg);
+  const recapText = $('[data-recap-text]', dlg);
+  const recapPrice = $('[data-recap-price]', dlg);
+  $$('[data-open-request]').forEach(btn => btn.addEventListener('click', e => {
+    e.preventDefault();
+    form.classList.remove('is-sent');
+    status.textContent = '';
+    $$('.is-invalid', form).forEach(el => el.classList.remove('is-invalid'));
+    // «Обсудить ваш проект» (из портфолио): то же окно, но без расчёта калькулятора
+    if (btn.dataset.openRequest === 'plain') {
+      recap.hidden = true;
+      details.value = '';
+      $('input[name="source"]', form).value = 'Портфолио';
+      modal.open(dlg);
+      dlg.focus();
+      return;
+    }
+    $('input[name="source"]', form).value = 'Калькулятор';
+    const c = calc.data();
+    recapText.textContent = `Ваш расчёт: ${c.text}`;
+    recapPrice.hidden = !c.total;
+    recapPrice.textContent = c.total ? `от ${fmt(c.total)} ₽` : '';
+    recap.hidden = false;
+    details.value = `Расчёт: ${c.text}${c.total ? ` — от ${fmt(c.total)} ₽` : ''}`;
+    modal.open(dlg);
+    dlg.focus();
+  }));
+})();
+
+/* ---------- Решения: список услуг + большое фото справа ----------
+   Активная строка раскрывает описание, фото справа плавно меняется.
+   Десктоп: наведение мыши, телефон: нажатие. Первая строка активна по умолчанию. */
+(() => {
+  const items = $$('.svc__item');
+  const photos = $$('.svc__photo');
+  if (!items.length) return;
+  const hoverable = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  const activate = index => {
+    items.forEach((item, i) => {
+      const on = i === index;
+      item.classList.toggle('is-active', on);
+      $('.svc__btn', item).setAttribute('aria-expanded', String(on));
+    });
+    photos.forEach((p, i) => p.classList.toggle('is-active', i === index));
+  };
+
+  items.forEach((item, i) => {
+    const btn = $('.svc__btn', item);
+    item.addEventListener('mouseenter', () => { if (hoverable.matches) activate(i); });
+    btn.addEventListener('focus', () => activate(i));
+    btn.addEventListener('click', () => activate(i));
+  });
+  activate(0);
+})();
+
+/* ---------- 4. Окно решения ---------- */
+(() => {
+  const dlg = $('#solution-modal');
+  const main = $('.solution__main', dlg);
+  const thumbs = $('.solution__thumbs', dlg);
+
+  const show = (src, alt) => {
+    main.style.opacity = 0;
+    setTimeout(() => { main.src = src; main.alt = alt; main.style.opacity = 1; }, reduceMotion ? 0 : 200);
+    $$('button', thumbs).forEach(b => b.setAttribute('aria-current', String(b.dataset.src === src)));
+  };
+
+  $$('.card[data-solution]').forEach(card => {
+    $('.card__btn', card).addEventListener('click', () => {
+      const title = card.dataset.solution;
+      const photos = card.dataset.photos.split(',').map(s => s.trim()).filter(Boolean);
+
+      $('.solution__title', dlg).textContent = title;
+      $('.solution__text', dlg).textContent = card.dataset.text;
+      $('.solution__price', dlg).textContent = card.dataset.price;
+      dlg.dataset.solution = title;
+
+      main.src = photos[0];
+      main.alt = title;
+      main.style.opacity = 1;
+      thumbs.innerHTML = '';
+      photos.forEach((src, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.src = src;
+        b.setAttribute('aria-label', `Фото ${i + 1}`);
+        b.setAttribute('aria-current', String(i === 0));
+        b.innerHTML = `<img src="${src}" alt="" loading="lazy">`;
+        b.addEventListener('click', () => show(src, `${title}, фото ${i + 1}`));
+        thumbs.appendChild(b);
+      });
+      modal.open(dlg);
+    });
+  });
+})();
+
+/* ---------- 6. Калькулятор: вид потолка и класс ---------- */
+const calc = (() => {
+  const roomsBox = $('#calc-rooms');
+  const tpl = $('#room-template');
+  const totalEl = $('#calc-total');
+  const summaryEl = $('#calc-summary');
+  const AREA_MIN = 1, AREA_MAX = 150;
+  const DEFAULT_KIND = 'classic', DEFAULT_CLASS = 'premium', DEFAULT_CANVAS = 'matte';
+  let uid = 0, total = 0;
+  // Ничего из калькулятора не сохраняется (ни localStorage, ни cookie): при каждой загрузке — значения по умолчанию.
+
+  // склонение: plural(3, ['комната', 'комнаты', 'комнат'])
+  const plural = (n, f) => {
+    const a = Math.abs(n) % 100, b = a % 10;
+    return f[a > 10 && a < 20 ? 2 : b === 1 ? 0 : b >= 2 && b <= 4 ? 1 : 2];
+  };
+  const num = n => (Math.round(n * 10) / 10).toLocaleString('ru-RU');
+  const clamp = (v, mn, mx) => Math.min(mx, Math.max(mn, v));
+  const field = (room, f) => $(`[data-f="${f}"]`, room);
+  const rooms = () => $$('.room', roomsBox);
+
+  const readRoom = room => {
+    const st = f => +$('.stepper__value', field(room, f)).value || 0;
+    const area = clamp(Math.round(+field(room, 'area').value) || AREA_MIN, AREA_MIN, AREA_MAX);
+    return {
+      area,
+      perimeter: Math.ceil(4 * Math.sqrt(area)),     // периметр, округлённый вверх
+      kind: $('[data-f="kind"]:checked', room).value,
+      cls: $('[data-f="cls"]:checked', room).value,
+      canvas: $('[data-f="canvas"]:checked', room).value,
+      lights: st('lights'),
+      lines: st('lines'),
+      tracks: st('tracks'),
+      corners: st('corners'),
+      pipes: st('pipes'),
+      curtain: st('curtain'),
+      tile: field(room, 'tile').checked,
+      high: field(room, 'high').checked,
+      dismantle: field(room, 'dismantle').checked
+    };
+  };
+
+  // Все позиции расчёта. qty — сколько выбрал пользователь (0 — позиция не выбрана),
+  // base — на что умножается цена (шт., п.м, м²),
+  // text — как показать в сводке выбранного.
+  const items = d => {
+    const lightsText = `${d.lights}\u00A0${plural(d.lights, ['светильник', 'светильника', 'светильников'])}`;   // число и слово не разрываются
+    return [
+      { price: PRICES.ceilingPrices[d.kind][d.cls], qty: 1, base: d.area },
+      { price: PRICES.spotLight,       qty: d.lights,      base: d.lights,
+        text: lightsText },
+      { price: PRICES.wiringPerPoint,  qty: d.lights,      base: d.lights },
+      { price: PRICES.lightLinesPerMeter, qty: d.lines,    base: d.lines,
+        text: `световые линии ${num(d.lines)}\u00A0п.м` },
+      { price: PRICES.tracksPerMeter,  qty: d.tracks,      base: d.tracks,
+        text: `треки ${num(d.tracks)}\u00A0п.м` },
+      { price: PRICES.extraCorner[d.kind], qty: d.corners, base: d.corners,
+        text: `${d.corners}\u00A0доп.\u00A0${plural(d.corners, ['угол', 'угла', 'углов'])}` },
+      { price: PRICES.pipeBypass,      qty: d.pipes,       base: d.pipes,
+        text: `${d.pipes}\u00A0${plural(d.pipes, ['обход трубы', 'обхода труб', 'обходов труб'])}` },
+      { price: PRICES.curtainPerMeter, qty: d.curtain,     base: d.curtain,
+        text: `скрытый карниз ${num(d.curtain)}\u00A0п.м` },
+      { price: PRICES.tilePerMeter,    qty: d.tile ? 1 : 0,      base: d.perimeter,
+        text: 'монтаж в плитку' },
+      { price: PRICES.highCeiling,     qty: d.high ? 1 : 0,      base: d.area,
+        text: 'высота потолка больше 3 м' },
+      { price: PRICES.dismantling,     qty: d.dismantle ? 1 : 0, base: d.area,
+        text: 'демонтаж старого потолка' }
+    ];
+  };
+
+  // Сумма известных цен; позиции с ценой null не прибавляются
+  const priceRoom = d => {
+    let sum = 0;
+    items(d).forEach(it => { if (it.qty && it.price != null) sum += it.price * it.base; });
+    return sum;
+  };
+
+  // Сводка: только то, что выбрал пользователь
+  const describe = d => {
+    const parts = [`${num(d.area)}\u00A0м²`, CEILING_KINDS[d.kind].label, CEILING_CLASSES[d.cls].label, CANVAS_TYPES[d.canvas].label];
+    items(d).forEach(it => { if (it.text && it.qty) parts.push(it.text); });
+    return parts.join(' · ');
+  };
+
+  // подсказка под переключателем — только для выбранного вида; при смене плавно меняется
+  // плавная смена текста подсказки: text() считается в момент подстановки
+  const fadeHint = (hint, key, text) => {
+    if (hint.dataset.key === key) return;
+    const first = !hint.dataset.key;
+    hint.dataset.key = key;
+    const set = () => { hint.textContent = text(); hint.classList.remove('is-changing'); };
+    if (first || reduceMotion) { set(); return; }
+    hint.classList.add('is-changing');
+    setTimeout(set, 180);
+  };
+  const lower = t => t.charAt(0).toLowerCase() + t.slice(1);
+  const checked = (room, f) => $(`[data-f="${f}"]:checked`, room).value;
+
+  // у каждого переключателя своя подсказка под ним: «Теневой — …» и «Премиум — …»
+  const updateKindHint = room => {
+    const hint = $('[data-kind-hint]', room);
+    fadeHint(hint, checked(room, 'kind'), () => {
+      const k = CEILING_KINDS[hint.dataset.key];
+      return `${k.label} — ${lower(k.hint)}`;
+    });
+  };
+  const updateClassHint = room => {
+    const hint = $('[data-class-hint]', room);
+    fadeHint(hint, checked(room, 'cls'), () => {
+      const c = CEILING_CLASSES[hint.dataset.key];
+      return `${c.label} — ${lower(c.tagline)}`;
+    });
+  };
+  const updateCanvasHint = room => {
+    const hint = $('[data-canvas-hint]', room);
+    const key = checked(room, 'canvas');
+    fadeHint(hint, key, () => { const c = CANVAS_TYPES[hint.dataset.key]; return `${c.label} — ${lower(c.hint)}`; });
+  };
+
+  const compute = () => {
+    const room = rooms()[0];
+    updateKindHint(room);
+    updateClassHint(room);
+    updateCanvasHint(room);
+    const d = readRoom(room);
+    // примерная цена «от … ₽» — сумма известных цен (пока цены не заданы, это «от 0 ₽»)
+    total = Math.ceil(priceRoom(d) / 100) * 100;     // округление вверх до 100 ₽
+    totalEl.textContent = fmt(total);           // мгновенно, без анимации
+
+    summaryEl.textContent = describe(d);
+    const r = field(room, 'areaRange');
+    r.style.setProperty('--fill', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
+  };
+
+  const setOpen = (room, open) => {
+    room.classList.toggle('is-open', open);
+    $('.room__toggle', room).setAttribute('aria-expanded', String(open));
+    $('#calc-form').classList.toggle('is-extras-open', open);   // карточка с ценой следует за страницей только при открытых уточнениях
+  };
+
+  const syncStepper = st => {
+    const v = +$('.stepper__value', st).value || 0;
+    const [minus, plus] = $$('.stepper__btn', st);
+    minus.disabled = v <= +st.dataset.min;
+    plus.disabled = v >= +st.dataset.max;
+  };
+
+  // карточки вида потолка и класса строятся из данных выше
+  const buildChoices = (room, id) => {
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const radio = (name, value, f, checked) => {
+      const i = document.createElement('input');
+      Object.assign(i, { type: 'radio', name, value, checked });
+      i.dataset.f = f;
+      return i;
+    };
+
+    // вид потолка — сегментированный переключатель
+    const kinds = $('[data-kind-options]', room);
+    Object.entries(CEILING_KINDS).forEach(([key, k]) => {
+      const label = el('label', 'segmented__item');
+      label.append(radio(`kind-${id}`, key, 'kind', key === DEFAULT_KIND), el('span', '', k.label));
+      kinds.appendChild(label);
+    });
+
+    // полотно — такой же переключатель
+    const canvases = $('[data-canvas-options]', room);
+    Object.entries(CANVAS_TYPES).forEach(([key, c]) => {
+      const label = el('label', 'segmented__item');
+      label.append(radio(`canvas-${id}`, key, 'canvas', key === DEFAULT_CANVAS), el('span', '', c.label));
+      canvases.appendChild(label);
+    });
+
+    // класс — тот же переключатель, что и вид потолка
+    const classes = $('[data-class-options]', room);
+    Object.entries(CEILING_CLASSES).forEach(([key, c]) => {
+      const label = el('label', 'segmented__item');
+      label.append(radio(`cls-${id}`, key, 'cls', key === DEFAULT_CLASS), el('span', '', c.label));
+      classes.appendChild(label);
+    });
+  };
+
+  const addRoom = () => {
+    const room = tpl.content.firstElementChild.cloneNode(true);
+    buildChoices(room, ++uid);
+
+    const area = field(room, 'area'), range = field(room, 'areaRange');
+    range.addEventListener('input', () => { area.value = range.value; });
+    area.addEventListener('input', () => {
+      const v = Math.round(+area.value);
+      if (v >= AREA_MIN) range.value = clamp(v, AREA_MIN, AREA_MAX);
+    });
+    area.addEventListener('change', () => {
+      const v = clamp(Math.round(+area.value) || AREA_MIN, AREA_MIN, AREA_MAX);
+      area.value = v; range.value = v; compute();
+    });
+
+    $$('.stepper', room).forEach(st => {
+      const inp = $('.stepper__value', st);
+      const mn = +st.dataset.min, mx = +st.dataset.max;
+      st.addEventListener('click', e => {
+        const btn = e.target.closest('[data-step]');
+        if (!btn) return;
+        inp.value = clamp((+inp.value || 0) + +btn.dataset.step, mn, mx);
+        syncStepper(st); compute();
+      });
+      inp.addEventListener('change', () => { inp.value = clamp(Math.round(+inp.value) || mn, mn, mx); syncStepper(st); compute(); });
+      inp.addEventListener('input', () => syncStepper(st));
+      syncStepper(st);
+    });
+
+    $$('input[type="number"]', room).forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); i.blur(); } }));
+    $('.room__toggle', room).addEventListener('click', () => setOpen(room, !room.classList.contains('is-open')));
+
+    roomsBox.appendChild(room);
+    compute();
+  };
+
+  roomsBox.addEventListener('input', compute);
+  roomsBox.addEventListener('change', compute);
+
+  addRoom();
+
+  return {
+    // текст для заявки: то же, что в сводке под ценой
+    // все параметры расчёта для окна заявки: сводка, цена (0 — цена ещё не задана) и значения полей
+    data() {
+      const d = readRoom(rooms()[0]);
+      return {
+        d, total: total || 0,
+        text: describe(d).split(' ').join(' '),
+        labels: { kind: CEILING_KINDS[d.kind].label, cls: CEILING_CLASSES[d.cls].label, canvas: CANVAS_TYPES[d.canvas].label }
+      };
+    },
+    summary() {
+      // в заявку уходит обычный текст: неразрывные пробелы заменяем на обычные
+      return `${describe(readRoom(rooms()[0]))} — от ${fmt(total || 0)} ₽`.replace(/\u00A0/g, ' ');
+    }
+  };
+})();
+
+/* ---------- Окно сметы: из калькулятора и из карточек решений ---------- */
+(() => {
+  const dlg = $('#estimate-modal');
+  const summary = $('[data-estimate-summary]', dlg);
+  const details = $('input[name="details"]', dlg);
+  const solutionDlg = $('#solution-modal');
+
+  $$('[data-open-estimate]').forEach(btn => btn.addEventListener('click', () => {
+    let text;
+    if (btn.closest('#solution-modal')) {
+      text = `Решение: ${solutionDlg.dataset.solution}`;
+      modal.close(solutionDlg);
+    } else {
+      text = `Расчёт: ${calc.summary()}`;
+    }
+    summary.textContent = text;
+    details.value = text;
+    const form = $('form', dlg);
+    form.classList.remove('is-sent');
+    modal.open(dlg);
+  }));
+})();
+
+/* ---------- 9. Аккордеон ---------- */
+$$('.acc').forEach(item => {
+  const btn = $('.acc__q', item);
+  btn.addEventListener('click', () => {
+    const open = !item.classList.contains('is-open');
+    // одновременно открыт только один вопрос: остальные закрываются
+    if (open) $$('.acc.is-open').forEach(other => {
+      if (other === item) return;
+      other.classList.remove('is-open');
+      $('.acc__q', other).setAttribute('aria-expanded', 'false');
+    });
+    item.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  });
+});
+
+/* ---------- Формы заявок: отправка в облачную функцию (FORM_ENDPOINT) ---------- */
+(() => {
+  const PHONE_FALLBACK = '+7 (915) 038-48-58';
+
+  // маска телефона: +7 (___) ___-__-__
+  const formatPhone = value => {
+    let d = value.replace(/\D/g, '');
+    if (!d) return '';
+    if (d[0] === '8') d = '7' + d.slice(1);
+    if (d[0] !== '7') d = '7' + d;
+    d = d.slice(0, 11);
+    let out = '+7';
+    if (d.length > 1) out += ' (' + d.slice(1, 4);
+    if (d.length >= 4) out += ')';
+    if (d.length > 4) out += ' ' + d.slice(4, 7);
+    if (d.length > 7) out += '-' + d.slice(7, 9);
+    if (d.length > 9) out += '-' + d.slice(9, 11);
+    return out;
+  };
+
+  $$('input[type="tel"]').forEach(input => {
+    input.addEventListener('input', () => { input.value = formatPhone(input.value); });
+    input.addEventListener('focus', () => { if (!input.value) input.value = '+7 ('; });
+    input.addEventListener('blur', () => { if (input.value.replace(/\D/g, '').length <= 1) input.value = ''; });
+  });
+
+  const validate = form => {
+    let ok = true;
+    const name = form.elements.name, phone = form.elements.phone, consent = form.elements.consent;
+    const mark = (el, bad) => { el.closest('.input, .consent').classList.toggle('is-invalid', bad); if (bad) ok = false; };
+    mark(name, name.value.trim().length < 2);
+    mark(phone, phone.value.replace(/\D/g, '').length !== 11);
+    mark(consent, !consent.checked);
+    return ok;
+  };
+
+  $$('[data-lead-form]').forEach(form => {
+    const status = $('.form__status', form);
+    form.addEventListener('input', e => e.target.closest('.input, .consent')?.classList.remove('is-invalid'));
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!validate(form)) {
+        status.textContent = 'Проверьте имя, телефон и согласие на обработку данных.';
+        form.querySelector('.is-invalid input')?.focus();
+        return;
+      }
+      const btn = $('button[type="submit"]', form);
+      btn.disabled = true;
+      status.textContent = 'Отправляем…';
+      const data = Object.fromEntries(new FormData(form));
+      data.consent = form.elements.consent.checked;
+      data.page = location.href;
+
+      try {
+        const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        let json = null;
+        try { json = await res.json(); } catch (_) {}
+        if (!res.ok || !json || !json.ok) {
+          const err = new Error((json && json.error) || res.status);
+          err.userMessage = json && json.error;
+          throw err;
+        }
+        // «Спасибо» — только после успешной отправки
+        form.classList.add('is-sent');
+        status.textContent = form.dataset.successMessage || 'Спасибо! Мы перезвоним в течение 15 минут в рабочее время (9:00–21:00).';
+        form.reset();
+      } catch (err) {
+        status.textContent = (err.userMessage ? err.userMessage + ' ' : 'Не удалось отправить заявку. ') + `Позвоните нам: ${PHONE_FALLBACK}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+})();
+
+/* ---------- Плавающий мессенджер / кнопка «Написать» ---------- */
+(() => {
+  const box = $('#messenger');
+  const toggle = $('.messenger__toggle', box);
+  const set = open => {
+    box.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', e => { e.stopPropagation(); set(!box.classList.contains('is-open')); });
+  $$('[data-messenger-toggle]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    set(!box.classList.contains('is-open'));
+  }));
+  document.addEventListener('click', e => { if (!box.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+})();
+
+/* ---------- Cookie-уведомление ----------
+   Появляется после начала прокрутки или через 8 секунд, плавно.
+   После «Ок» больше не показывается. */
+(() => {
+  const bar = $('#cookie');
+  if (store.get('vela-cookie') === '1') return;
+  let shown = false, timer;
+
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    clearTimeout(timer);
+    window.removeEventListener('scroll', onScroll);
+    bar.hidden = false;
+    void bar.offsetWidth;            // пересчёт стилей, чтобы сработал плавный переход
+    bar.classList.add('is-visible');
+  };
+  const onScroll = () => { if (window.scrollY > 40) show(); };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  timer = setTimeout(show, 8000);
+
+  $('.cookie__btn', bar).addEventListener('click', () => {
+    store.set('vela-cookie', '1');
+    bar.classList.remove('is-visible');
+    setTimeout(() => { bar.hidden = true; }, reduceMotion ? 0 : 700);
+  });
+})();
+
+/* ---------- Год в подвале ---------- */
+$$('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });

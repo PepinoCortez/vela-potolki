@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <!-- VELA: парус из одной тонкой линии. Мачта, гик и выгнутая ветром шкаторина -->
+  <path d="M11 3.5V27.5H25.5C25 17 19.5 8.5 11 3.5Z" stroke="#3B3029" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
