@@ -1219,3 +1219,10 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 
 /* ---- Поле-ловушка от спама: человеку не видно ---- */
 .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+
+/* ===== Наши работы: вертикальные кадры показываем целиком, без узких «полосок» ===== */
+.works-grid { grid-template-columns: 1fr; gap: 28px; }
+.work-card__media, .work-card--big .work-card__media { aspect-ratio: 4 / 5; flex: none; }
+@media (min-width: 600px) { .works-grid { grid-template-columns: repeat(2, 1fr); gap: 28px 20px; } }
+@media (min-width: 1100px) { .works-grid { grid-template-columns: repeat(4, 1fr); gap: 24px 20px; } }
+.work-photo--1, .work-photo--2, .work-photo--3, .work-photo--4 { object-position: 50% 30%; }
