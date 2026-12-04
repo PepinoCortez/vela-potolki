@@ -386,6 +386,21 @@ const calc = (() => {
   const roomsBox = $('#calc-rooms');
   const tpl = $('#room-template');
   const totalEl = $('#calc-total');
+  // сумма: на телефоне число плавно «докручивается» до нового значения (0,35 с); на десктопе — мгновенно
+  const phoneMQ = window.matchMedia('(max-width: 768px)');
+  let shownTotal = 0, totalRaf = 0;
+  const showTotal = n => {
+    cancelAnimationFrame(totalRaf);
+    if (!phoneMQ.matches || reduceMotion || n === shownTotal) { shownTotal = n; totalEl.textContent = fmt(n); return; }
+    const from = shownTotal, t0 = performance.now(), dur = 350;
+    const step = t => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      shownTotal = p < 1 ? Math.round(from + (n - from) * e) : n;
+      totalEl.textContent = fmt(shownTotal);
+      if (p < 1) totalRaf = requestAnimationFrame(step);
+    };
+    totalRaf = requestAnimationFrame(step);
+  };
   const summaryEl = $('#calc-summary');
   const AREA_MIN = 1, AREA_MAX = 150;
   const DEFAULT_KIND = 'classic', DEFAULT_CLASS = 'premium', DEFAULT_CANVAS = 'matte';
@@ -509,7 +524,7 @@ const calc = (() => {
     const d = readRoom(room);
     // примерная цена «от … ₽» — сумма известных цен (пока цены не заданы, это «от 0 ₽»)
     total = Math.ceil(priceRoom(d) / 100) * 100;     // округление вверх до 100 ₽
-    totalEl.textContent = fmt(total);           // мгновенно, без анимации
+    showTotal(total);
 
     summaryEl.textContent = describe(d);
     const r = field(room, 'areaRange');

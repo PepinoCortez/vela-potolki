@@ -1416,3 +1416,30 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 
 /* Финальная секция «Заявка на замер», телефон: крупный заголовок строго в 2 строки (общий размер h2 на телефоне мельче) */
 @media (max-width: 768px) { .final .h2 { font-size: clamp(20px, calc((100vw - 32px) / 12.4), 40px); } }
+
+/* ===== «Уточнить расчёт»: на десктопе разметка работает как раньше (подпись и «+» скрыты) ===== */
+.room__toggle-text { display: contents; }
+.room__toggle-sub, .room__plus { display: none; }
+
+/* ===== Калькулятор, телефон (до 768px): плашка «Уточнить расчёт» и тёмная карточка с ценой ===== */
+@media (max-width: 768px) {
+  .calc .room__toggle {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px;
+    margin-top: 4px; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 999px;
+    font-size: 16px; text-align: left;
+  }
+  .calc .room__toggle:hover { color: var(--sail); }
+  .calc .room__plus { display: block; flex: none; width: 20px; height: 20px; color: var(--accent); transition: transform .4s var(--ease); }
+  .calc .room.is-open .room__plus { transform: rotate(45deg); }
+  .calc .room__toggle-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+  .calc .room__toggle-title { font-weight: 500; line-height: 1.2; }
+  .calc .room__toggle-sub { display: block; font-size: 12px; line-height: 1.3; color: var(--muted-dark); }
+  .calc .room__chevron { flex: none; margin-left: auto; width: 22px; height: 22px; color: var(--accent); }
+
+  /* «Стоимость под ключ»: тёмный фон как у блока «Решения», светлый текст */
+  .calc .calc__result { margin-top: 32px; background: #3B3029; border-color: #3B3029; color: #F7F2EA; }
+  .calc .calc__result-label { color: #D9C3A5; }
+  .calc .calc__total { font-size: clamp(32px, 10.4vw, 46px); }
+  .calc .calc__summary { color: rgba(247, 242, 234, .7); }
+  .calc .calc__disclaimer { color: rgba(247, 242, 234, .6); border-top-color: rgba(247, 242, 234, .18); }
+}
