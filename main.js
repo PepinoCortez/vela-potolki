@@ -383,13 +383,34 @@ $$('dialog.modal').forEach(dlg => {
 
 /* ---------- 6. Калькулятор: вид потолка и класс ---------- */
 const calc = (() => {
+  // полоска «≈ цена + Заявка»: видна, пока калькулятор на экране, а карточка цены ещё ниже экрана (только телефон)
+  const strip = $('#price-strip');
+  const calcSec = $('#calculator');
+  const resCard = $('.calc__result');
+  if (strip && calcSec && resCard) {
+    const phone = window.matchMedia('(max-width: 768px)');
+    const upd = () => {
+      const vh = window.innerHeight;
+      const s = calcSec.getBoundingClientRect(), c = resCard.getBoundingClientRect();
+      // калькулятор на экране, а карточка цены ещё ниже экрана (с запасом под нижнюю панель и саму полоску)
+      const on = phone.matches && s.top < vh && s.bottom > 0 && c.top > vh - 130;
+      if (on) strip.hidden = false;
+      strip.classList.toggle('is-on', on);
+    };
+    const queue = upd;   // дёшево: два getBoundingClientRect за событие
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    upd();
+  }
   const roomsBox = $('#calc-rooms');
   const tpl = $('#room-template');
   const totalEl = $('#calc-total');
   // сумма: на телефоне число плавно «докручивается» до нового значения (0,35 с); на десктопе — мгновенно
   const phoneMQ = window.matchMedia('(max-width: 768px)');
   let shownTotal = 0, totalRaf = 0;
+  const stripEl = $('#strip-total');
   const showTotal = n => {
+    stripEl.textContent = fmt(n);   // полоска на телефоне обновляется сразу
     cancelAnimationFrame(totalRaf);
     if (!phoneMQ.matches || reduceMotion || n === shownTotal) { shownTotal = n; totalEl.textContent = fmt(n); return; }
     const from = shownTotal, t0 = performance.now(), dur = 350;

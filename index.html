@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/img/hero.webp" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=137">
+  <link rel="stylesheet" href="style.css?v=139">
   <script>document.documentElement.classList.add('js')</script>
 
   <script type="application/ld+json">
@@ -271,7 +271,7 @@
           <p class="calc__total">от <span id="calc-total">0</span> ₽</p>
           <p class="calc__summary" id="calc-summary"></p>
           <p class="calc__disclaimer">Расчёт приблизительный. Итоговая стоимость определяется на замере и может включать дополнительные работы</p>
-          <button class="btn btn--primary btn--block" type="button" data-open-request>Оставить заявку</button>
+          <button class="btn btn--primary btn--block" type="button" data-open-request><span class="txt-desk">Оставить заявку</span><span class="txt-mob">Зафиксировать цену</span></button>
         </aside>
       </form>
     </div>
@@ -594,6 +594,7 @@
           <div class="range__scale"><span>1 м²</span><span>150 м²</span></div>
         </div>
       </div>
+      <p class="area-hint">Не знаете точно? Поручите это замерщику</p>
     </div>
 
     <!-- вид потолка и класс рядом; кнопки подставляет скрипт; у каждого переключателя своя подсказка -->
@@ -747,6 +748,11 @@
   </button>
 </div>
 
+<div class="price-strip" id="price-strip" hidden>
+  <span class="price-strip__sum">≈ <span id="strip-total">0</span> ₽</span>
+  <button type="button" class="price-strip__btn" data-open-request>Заявка</button>
+</div>
+
 <nav class="mobile-bar" aria-label="Быстрые действия">
   <a href="tel:+79150384858"><svg aria-hidden="true"><use href="#i-phone"/></svg>Позвонить</a>
   <button type="button" data-messenger-toggle><svg aria-hidden="true"><use href="#i-chat"/></svg>Написать</button>
@@ -781,6 +787,6 @@
   <button class="cookie__btn" type="button">Ок</button>
 </div>
 
-<script src="main.js?v=58" defer></script>
+<script src="main.js?v=60" defer></script>
 </body>
 </html>
