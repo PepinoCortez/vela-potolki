@@ -291,15 +291,14 @@ $$('dialog.modal').forEach(dlg => {
     btn.addEventListener('click', () => {
       activate(i);
       if (!mobile.matches) return;
-      // телефон: после схлопывания прежнего пункта заголовок нового ставим вверх экрана (под шапкой), если он ушёл
+      // телефон: верх картинки ставим сразу под шапкой; если картинка и так целиком на экране — не прокручиваем
+      const media = $('.svc__media');
+      if (!media) return;
+      const headerH = $('.header')?.offsetHeight || 72;
+      const r = media.getBoundingClientRect();
+      if (r.top >= headerH && r.bottom <= window.innerHeight) return;
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(() => {
-        const headerH = $('.header')?.offsetHeight || 72;
-        const top = btn.getBoundingClientRect().top;
-        if (top < headerH || top > window.innerHeight * 0.6) {
-          window.scrollTo({ top: window.scrollY + top - headerH - 8, behavior: reduce ? 'auto' : 'smooth' });
-        }
-      }, reduce ? 0 : 520);
+      window.scrollTo({ top: window.scrollY + r.top - headerH, behavior: reduce ? 'auto' : 'smooth' });
     });
   });
   activate(0);
