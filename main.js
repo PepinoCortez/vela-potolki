@@ -249,7 +249,8 @@ $$('dialog.modal').forEach(dlg => {
     const src = $('img', media);
     img.src = src.currentSrc || src.src;
     img.alt = src.alt;
-    cap.textContent = $('.work-card__title', media.closest('.work-card'))?.textContent || '';
+    const card = media.closest('.work-card');
+    cap.textContent = [$('.work-card__title', card), $('.work-card__sub', card), $('.work-card__badge', card)].map(el => el?.textContent).filter(Boolean).join(' · ');
     dlg.showModal();
     document.body.classList.add('is-locked');
   };
