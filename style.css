@@ -1477,3 +1477,23 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 }
 .page-close svg { width: 18px; height: 18px; }
 .page-close:hover { border-color: var(--cocoa); }
+
+/* ===== «Уточнить расчёт», телефон (до 768px): пункты со счётчиками — одна строка: название слева, «− 0 +» справа ===== */
+@media (max-width: 768px) {
+  .calc .room__steppers { display: block; }
+  .calc .room__card .field-group:has(.stepper) {
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; max-width: none; padding: 6px 0; border-bottom: 1px solid var(--line-dark);
+  }
+  .calc .room__steppers .field-group:has(.stepper):last-child { border-bottom: 0; }
+  .calc .room__card .field-group:has(.stepper) .field-group__label {
+    display: block; min-height: 0; margin: 0; flex: 1; min-width: 0; text-align: left; justify-content: flex-start;
+    font-size: 14px; letter-spacing: .08em; line-height: 1.3; white-space: normal;
+  }
+  .calc .room__card .stepper { flex: none; width: 124px; gap: 4px; justify-content: space-between; }
+  .calc .room__card .stepper__btn { width: 36px; height: 36px; flex: none; }
+  .calc .room__card .stepper__btn svg { width: 16px; height: 16px; }
+  .calc .room__card input.stepper__value { width: 44px; min-width: 0; font-size: 20px; flex: none; }
+  .calc .room__card .calc__sub { margin: 20px 0 8px; padding-top: 16px; }
+  .calc .room__card .calc__sub:first-child { margin-top: 0; padding-top: 0; }
+}
