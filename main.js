@@ -307,7 +307,7 @@ $$('dialog.modal').forEach(dlg => {
   const photos = $$('.svc__photo');
   if (!items.length) return;
   const hoverable = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const mobile = window.matchMedia('(max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px)');
+  const mobile = window.matchMedia('(max-width: 768px) and (min-height: 501px), (max-width: 768px) and (orientation: portrait)');   // landscape: фото слева, как на десктопе
 
   const activate = index => {
     items.forEach((item, i) => {

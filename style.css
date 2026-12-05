@@ -1636,3 +1636,33 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 @media (max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
   .works__cta.btn { display: flex; width: fit-content; margin-inline: auto; }
 }
+
+/* ===== Landscape (телефон): «Решения» — слева фото (sticky), справа заголовок и список; шапка и панель по 48px ===== */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  :root { --header-h: 48px; }
+  .logo__sub { display: none; }
+  .logo__name { font-size: 20px; }
+  .hero { padding-top: calc(var(--header-h) + 12px); padding-bottom: calc(48px + 16px + env(safe-area-inset-bottom)); }
+  .mobile-bar { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  .mobile-bar > * { height: 40px; flex-direction: row; gap: 8px; font-size: 13px; }
+  .cookie { bottom: calc(56px + env(safe-area-inset-bottom)); }
+  .footer { padding-bottom: calc(22px + 48px + env(safe-area-inset-bottom)); }
+  .mobile-menu { padding-top: calc(var(--header-h) + 8px); }
+
+  .section.solutions { padding-top: 28px !important; padding-bottom: 28px !important; }
+  .svc__content { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); column-gap: 32px; align-items: start; padding-top: 0; }
+  .svc__content > .section-head { grid-column: 2; grid-row: 1; }
+  .svc__content > .svc__list { grid-column: 2; grid-row: 2; }
+  .svc__content > .svc__cta { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 16px; }
+  .svc__content > .svc__media {
+    grid-column: 1; grid-row: 1 / span 3;
+    position: sticky; top: calc(var(--header-h) + 12px); align-self: start;
+    width: 100%; height: auto; aspect-ratio: 3 / 4; max-height: calc(100svh - var(--header-h) - 68px - env(safe-area-inset-bottom));
+    margin: 0; border-radius: var(--radius);
+  }
+  .svc__photo, .svc__photo--fabric { object-position: 50% 60%; }
+  .svc__btn { padding: 14px 0; }
+  .svc__name { font-size: 18px; }
+  .svc__desc { font-size: 14px; }
+  .svc__item.is-active .svc__desc { padding-bottom: 14px; }
+}
