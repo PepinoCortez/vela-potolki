@@ -1631,3 +1631,8 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .svc__item.is-active .svc__name { font-weight: 400; }
   .svc__item.is-active .svc__btn::after { content: '−'; }
 }
+
+/* «Обсудить ваш проект» по центру на телефоне (портрет и landscape) */
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .works__cta.btn { display: flex; width: fit-content; margin-inline: auto; }
+}
