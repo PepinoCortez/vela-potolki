@@ -292,7 +292,7 @@ $$('dialog.modal').forEach(dlg => {
   const photos = $$('.svc__photo');
   if (!items.length) return;
   const hoverable = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const mobile = window.matchMedia('(max-width: 768px)');
+  const mobile = window.matchMedia('(max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px)');
 
   const activate = index => {
     items.forEach((item, i) => {
@@ -387,7 +387,7 @@ const calc = (() => {
   const tpl = $('#room-template');
   const totalEl = $('#calc-total');
   // сумма: на телефоне число плавно «докручивается» до нового значения (0,35 с); на десктопе — мгновенно
-  const phoneMQ = window.matchMedia('(max-width: 768px)');
+  const phoneMQ = window.matchMedia('(max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px)');
   let shownTotal = 0, totalRaf = 0;
   const showTotal = n => {
     cancelAnimationFrame(totalRaf);
@@ -764,7 +764,7 @@ $$('.acc').forEach(item => {
   toggle.addEventListener('click', e => { e.stopPropagation(); set(!box.classList.contains('is-open')); });
   // кнопки «Написать»: на десктопе открывают плавающий список, на телефоне — шторку (см. ниже)
   $$('[data-messenger-toggle]').forEach(b => b.addEventListener('click', e => {
-    if (window.matchMedia('(max-width: 899px)').matches) return;
+    if (window.matchMedia('(max-width: 899px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px)').matches) return;
     e.stopPropagation();
     set(!box.classList.contains('is-open'));
   }));
@@ -808,7 +808,7 @@ $$('.acc').forEach(item => {
   dlg.addEventListener('click', e => { if (e.target === dlg) close(); });               // тап по фону
   $('.sheet__close', dlg).addEventListener('click', close);
   $$('.sheet__link', dlg).forEach(a => a.addEventListener('click', () => setTimeout(close, 150)));
-  $$('[data-messenger-toggle]').forEach(b => b.addEventListener('click', e => { if (!window.matchMedia('(max-width: 899px)').matches) return; e.stopPropagation(); open(); }));
+  $$('[data-messenger-toggle]').forEach(b => b.addEventListener('click', e => { if (!window.matchMedia('(max-width: 899px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px)').matches) return; e.stopPropagation(); open(); }));
 
   // свайп вниз
   let startY = null, dy = 0, startT = 0, dragging = false;
@@ -863,3 +863,16 @@ $$('.acc').forEach(item => {
 
 /* ---------- Год в подвале ---------- */
 $$('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
+
+/* ---------- Нижняя панель на телефоне: появляется, когда первый экран прокручен ---------- */
+(() => {
+  const hero = $('.hero');
+  const mq = window.matchMedia('(max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px)');
+  if (!hero) return;
+  if (!('IntersectionObserver' in window)) { document.body.classList.add('bar-on'); return; }
+  // панель показываем, когда на экране осталось меньше половины hero
+  new IntersectionObserver(entries => {
+    const e = entries[entries.length - 1];
+    document.body.classList.toggle('bar-on', e.intersectionRatio < 0.5);
+  }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] }).observe(hero);
+})();
