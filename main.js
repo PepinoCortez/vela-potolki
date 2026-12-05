@@ -173,9 +173,24 @@ $$('dialog.modal').forEach(dlg => {
   dlg.addEventListener('close', () => {
     if (!$$('dialog.modal').some(d => d.open)) document.body.classList.remove('is-locked');
   });
-  // клик по подложке закрывает окно
-  dlg.addEventListener('click', e => { if (e.target === dlg) modal.close(dlg); });
-  $$('[data-close]', dlg).forEach(btn => btn.addEventListener('click', () => modal.close(dlg)));
+  // Закрытие: крестик и «Закрыть» (любой [data-close], в том числе добавленный скриптом позже — форма подставляется
+  // в окно после этого кода, поэтому делегирование, а не обработчик на каждую кнопку) и клик по затемнённому фону.
+  dlg.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { e.preventDefault(); modal.close(dlg); return; }
+    // фон: клик вне прямоугольника окна (поле padding внутри окна — не фон)
+    const r = dlg.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) modal.close(dlg);
+  });
+  // при любом закрытии (кнопка, крестик, Esc, фон) окно возвращается к чистой форме
+  dlg.addEventListener('close', () => {
+    $$('form', dlg).forEach(form => {
+      if (form.classList.contains('is-sent')) form.reset();
+      form.classList.remove('is-sent');
+      const st = $('.form__status', form);
+      if (st) st.textContent = '';
+      $$('.is-invalid', form).forEach(el => el.classList.remove('is-invalid'));
+    });
+  });
 });
 
 /* ---------- Общая форма заявки ----------
