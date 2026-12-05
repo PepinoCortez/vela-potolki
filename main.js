@@ -199,7 +199,7 @@ $$('dialog.modal').forEach(dlg => {
       addr.className = 'input';
       addr.innerHTML = '<span class="input__label">Адрес</span><input type="text" name="address" autocomplete="street-address" placeholder="Улица, дом или район">';
       phoneField.after(addr);
-      form.dataset.successMessage = 'Спасибо! Мы свяжемся с вами в ближайшее время';
+      form.dataset.successMessage = 'Спасибо! Заявка отправлена, мы свяжемся с вами';
     }
     if (mount.dataset.submit) $('button[type="submit"]', form).textContent = mount.dataset.submit;
     if (mount.classList.contains('lead-panel')) mount.appendChild(form);
@@ -742,7 +742,7 @@ $$('.acc').forEach(item => {
         }
         // «Спасибо» — только после успешной отправки
         form.classList.add('is-sent');
-        status.textContent = form.dataset.successMessage || 'Спасибо! Мы перезвоним в течение 15 минут в рабочее время (9:00–21:00).';
+        status.textContent = form.dataset.successMessage || 'Спасибо! Заявка отправлена, мы свяжемся с вами';
         form.reset();
       } catch (err) {
         status.textContent = (err.userMessage ? err.userMessage + ' ' : 'Не удалось отправить заявку. ') + `Позвоните нам: ${PHONE_FALLBACK}`;

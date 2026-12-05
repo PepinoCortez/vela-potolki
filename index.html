@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Натяжные потолки в Москве под ключ | VELA</title>
-  <meta name="description" content="Натяжные потолки в Москве и области под ключ от [___] ₽/м². Бесплатный замер и смета в день выезда, монтаж за 1 день, пожизненная гарантия на монтаж. Фиксированная цена в договоре.">
+  <meta name="description" content="Натяжные потолки в Москве и области под ключ. Бесплатный замер и смета в день выезда, монтаж за 1 день, пожизненная гарантия на монтаж. Фиксированная цена в договоре.">
   <meta name="format-detection" content="telephone=no">
   <meta name="theme-color" content="#F7F2EA">
   <link rel="canonical" href="https://www.vela-potolki.ru">
@@ -28,11 +28,10 @@
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-32.png?v=2" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2" sizes="180x180">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/img/hero.webp" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=142">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-cyrillic.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-latin.woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/img/hero-2560.webp" imagesrcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w, assets/img/hero-3840.webp 3840w" imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="style.css?v=144">
   <script>document.documentElement.classList.add('js')</script>
 
   <script type="application/ld+json">
@@ -48,10 +47,8 @@
     "logo": "https://www.vela-potolki.ru/assets/logo-mark.svg",
     "telephone": "+79150384858",
     "email": "info@vela-potolki.ru",
-    "priceRange": "от [___] ₽/м²",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "[АДРЕС]",
       "addressLocality": "Москва",
       "addressCountry": "RU"
     },
@@ -108,8 +105,8 @@
     <div class="header__actions">
       <a class="header__phone" href="tel:+79150384858"><svg aria-hidden="true"><use href="#i-phone"/></svg>+7 (915) 038-48-58</a>
       <div class="header__messengers">
-        <!-- MAX: замените [MAX_LINK] на ссылку профиля, например https://max.ru/u/... -->
-        <a class="msgr" href="[MAX_LINK]" target="_blank" rel="noopener" aria-label="MAX">
+        <!-- MAX скрыт (hidden): чтобы вернуть, замените [MAX_LINK] на ссылку профиля (https://max.ru/u/...) и уберите hidden во всех 4 местах -->
+        <a class="msgr" hidden href="[MAX_LINK]" target="_blank" rel="noopener" aria-label="MAX">
           <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="g-max" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#44C2FF"/><stop offset=".55" stop-color="#4B3BF5"/><stop offset="1" stop-color="#A43CF0"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#g-max)"/><path fill="#fff" fill-rule="evenodd" d="M12.6 5.4a6.3 6.3 0 1 1-3 11.8L6.2 18.4l1-3.3A6.3 6.3 0 0 1 12.6 5.4Zm0 3.1a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z"/></svg>
         </a>
         <a class="msgr" href="https://t.me/+79150384858" target="_blank" rel="noopener" aria-label="Telegram">
@@ -147,8 +144,8 @@
   <!-- ===== 2. ПЕРВЫЙ ЭКРАН ===== -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__bg" aria-hidden="true">
-      <!-- ФОТО: assets/img/hero.webp — потолок с подсветкой крупным планом, от 2600 px по ширине -->
-      <img src="assets/img/hero.webp" alt="" width="3840" height="1814" fetchpriority="high" decoding="async">
+      <!-- ФОТО: assets/img/hero-*.webp — потолок с подсветкой крупным планом, от 2600 px по ширине -->
+      <img src="assets/img/hero-2560.webp" srcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w, assets/img/hero-3840.webp 3840w" sizes="100vw" alt="" width="3840" height="1814" fetchpriority="high" decoding="async">
     </div>
 
     <div class="container hero__content">
@@ -197,12 +194,12 @@
 
         <!-- фото: на десктопе — левая половина секции от края до середины; на телефоне — под заголовком, перед списком -->
         <div class="svc__media">
-          <img class="svc__photo svc__photo--classic is-active" src="assets/solutions/classic.webp?v=2" alt="Классический матовый натяжной потолок в гостиной" width="1200" height="1500" loading="eager">
-          <img class="svc__photo svc__photo--fabric" src="assets/solutions/fabric.webp?v=2" alt="Тканевый натяжной потолок в светлой гостиной" width="1200" height="1500">
-          <img class="svc__photo svc__photo--shadow" src="assets/solutions/shadow.webp?v=2" alt="Натяжной потолок с теневым профилем по периметру" width="1200" height="1500">
-          <img class="svc__photo svc__photo--floating" src="assets/solutions/floating.webp?v=5" alt="Парящий натяжной потолок с подсветкой по периметру" width="1200" height="1500">
-          <img class="svc__photo svc__photo--lines" src="assets/solutions/lines.webp?v=3" alt="Световые линии и трековые системы в потолке" width="1200" height="1500">
-          <img class="svc__photo svc__photo--curtains" src="assets/solutions/curtains.webp?v=2" alt="Шторы из скрытой потолочной ниши" width="1200" height="1500">
+          <img class="svc__photo svc__photo--classic is-active" src="assets/solutions/classic.webp?v=2" alt="Классический матовый натяжной потолок в гостиной" width="1200" height="1500" loading="lazy" decoding="async">
+          <img class="svc__photo svc__photo--fabric" src="assets/solutions/fabric.webp?v=2" alt="Тканевый натяжной потолок в светлой гостиной" width="1200" height="1500" loading="lazy" decoding="async">
+          <img class="svc__photo svc__photo--shadow" src="assets/solutions/shadow.webp?v=2" alt="Натяжной потолок с теневым профилем по периметру" width="1200" height="1500" loading="lazy" decoding="async">
+          <img class="svc__photo svc__photo--floating" src="assets/solutions/floating.webp?v=5" alt="Парящий натяжной потолок с подсветкой по периметру" width="1200" height="1500" loading="lazy" decoding="async">
+          <img class="svc__photo svc__photo--lines" src="assets/solutions/lines.webp?v=3" alt="Световые линии и трековые системы в потолке" width="1200" height="1500" loading="lazy" decoding="async">
+          <img class="svc__photo svc__photo--curtains" src="assets/solutions/curtains.webp?v=2" alt="Шторы из скрытой потолочной ниши" width="1200" height="1500" loading="lazy" decoding="async">
         </div>
 
         <ul class="svc__list" role="list">
@@ -286,32 +283,32 @@
       </div>
     </div>
 
-    <!-- ПОРТФОЛИО: фото лежат в assets/works/ (portfolio-1.jpg … portfolio-4.jpg); подписи и цитаты — заглушки -->
+    <!-- ПОРТФОЛИО: фото лежат в assets/works/ (portfolio-1.webp … portfolio-4.webp); подписи и цитаты — заглушки -->
     <div class="container">
       <div class="works-grid">
         <article class="work-card reveal">
-          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Прихожая: магнитные треки со световыми линиями на потолке"><img class="work-photo work-photo--1" src="assets/works/portfolio-1.jpg?v=1" alt="Прихожая: магнитные треки со световыми линиями на потолке" width="840" height="1200" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Прихожая: магнитные треки со световыми линиями на потолке"><img class="work-photo work-photo--1" src="assets/works/portfolio-1.webp?v=3" alt="Прихожая: магнитные треки со световыми линиями на потолке" width="840" height="1200" loading="lazy" decoding="async"></div>
           <div class="work-card__body">
             <p class="work-card__title">Прихожая · 12 м²</p>
             <p class="work-card__sub">Магнитные треки со световыми линиями</p>
           </div>
         </article>
         <article class="work-card reveal">
-          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Гостиная: два магнитных трека со спотами"><img class="work-photo work-photo--2" src="assets/works/portfolio-2.jpg?v=1" alt="Гостиная: два магнитных трека со спотами" width="736" height="920" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Гостиная: два магнитных трека со спотами"><img class="work-photo work-photo--2" src="assets/works/portfolio-2.webp?v=3" alt="Гостиная: два магнитных трека со спотами" width="736" height="920" loading="lazy" decoding="async"></div>
           <div class="work-card__body">
             <p class="work-card__title">Гостиная · 28 м²</p>
             <p class="work-card__sub">Два магнитных трека со спотами</p>
           </div>
         </article>
         <article class="work-card reveal">
-          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Спальня: парящий потолок, ниша для штор и точечные светильники"><img class="work-photo work-photo--3" src="assets/works/portfolio-3.jpg?v=2" alt="Спальня: парящий потолок, ниша для штор и точечные светильники" width="1200" height="900" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Спальня: парящий потолок, ниша для штор и точечные светильники"><img class="work-photo work-photo--3" src="assets/works/portfolio-3.webp?v=3" alt="Спальня: парящий потолок, ниша для штор и точечные светильники" width="1200" height="900" loading="lazy" decoding="async"></div>
           <div class="work-card__body">
             <p class="work-card__title">Спальня · 16 м²</p>
             <p class="work-card__sub">Парящий потолок, ниша для штор и точечные светильники</p>
           </div>
         </article>
         <article class="work-card reveal">
-          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Прихожая: парящий потолок с контурной подсветкой"><img class="work-photo work-photo--4" src="assets/works/portfolio-4.jpg?v=1" alt="Прихожая: парящий потолок с контурной подсветкой" width="736" height="1104" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Прихожая: парящий потолок с контурной подсветкой"><img class="work-photo work-photo--4" src="assets/works/portfolio-4.webp?v=3" alt="Прихожая: парящий потолок с контурной подсветкой" width="736" height="1104" loading="lazy" decoding="async"></div>
           <div class="work-card__body">
             <p class="work-card__title">Прихожая · 9 м²</p>
             <p class="work-card__sub">Парящий потолок с контурной подсветкой</p>
@@ -443,7 +440,7 @@
   <section class="final" id="zamer" aria-labelledby="final-title">
     <div class="final__bg" aria-hidden="true">
       <!-- ФОТО: assets/cta-bg.jpg — фон финальной секции (пока файла нет — запасной вариант assets/img/final.webp) -->
-      <img src="assets/cta-bg.jpg" alt="" width="1920" height="1280" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/img/final.webp?v=4'">
+      <img src="assets/img/final.webp?v=4" alt="" width="1920" height="1280" loading="lazy" decoding="async">
     </div>
     <div class="container final__grid">
       <div class="final__text">
@@ -474,7 +471,7 @@
         <a class="footer__phone" href="tel:+79150384858">+7 (915) 038-48-58</a>
         <a href="mailto:info@vela-potolki.ru">info@vela-potolki.ru</a>
         <div class="footer__social">
-          <span class="social-item"><a class="icon-btn icon-btn--line" href="[MAX_LINK]" target="_blank" rel="noopener" aria-label="MAX"><svg aria-hidden="true"><use href="#i-max-logo"/></svg></a><span class="social-item__label" aria-hidden="true">MAX</span></span>
+          <span class="social-item" hidden><a class="icon-btn icon-btn--line" href="[MAX_LINK]" target="_blank" rel="noopener" aria-label="MAX"><svg aria-hidden="true"><use href="#i-max-logo"/></svg></a><span class="social-item__label" aria-hidden="true">MAX</span></span>
           <span class="social-item"><a class="icon-btn icon-btn--line" href="https://t.me/+79150384858" target="_blank" rel="noopener" aria-label="Telegram"><svg aria-hidden="true"><use href="#i-tg-si"/></svg></a><span class="social-item__label" aria-hidden="true">Telegram</span></span>
           <span class="social-item"><a class="icon-btn icon-btn--line" href="https://wa.me/79150384858" target="_blank" rel="noopener" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#i-wa-si"/></svg></a><span class="social-item__label" aria-hidden="true">WhatsApp</span></span>
         </div>
@@ -699,7 +696,7 @@
      Один шаблон для окна «Бесплатный замер» и финальной секции внизу страницы:
      правки здесь применяются к обеим. Подставляется скриптом в [data-lead-mount]. -->
 <template id="lead-form-template">
-<form class="form form--lead" data-lead-form data-success-message="Спасибо! Мы свяжемся с вами в течение [___] минут" novalidate>
+<form class="form form--lead" data-lead-form data-success-message="Спасибо! Заявка отправлена, мы свяжемся с вами" novalidate>
   <input type="hidden" name="source" value="">
   <input type="hidden" name="details" value="">
   <div class="hp" aria-hidden="true"><label>Не заполняйте это поле <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -739,7 +736,7 @@
   <div class="messenger__list" id="messenger-list">
     <a class="messenger__item" href="https://wa.me/79150384858" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a>
     <a class="messenger__item" href="https://t.me/+79150384858" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-tg"/></svg>Telegram</a>
-    <a class="messenger__item" href="[MAX_LINK]" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-max"/></svg>MAX</a>
+    <a class="messenger__item" hidden href="[MAX_LINK]" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-max"/></svg>MAX</a>
     <a class="messenger__item" href="tel:+79150384858"><svg aria-hidden="true"><use href="#i-phone"/></svg>Позвонить</a>
   </div>
   <button class="messenger__toggle" type="button" aria-expanded="false" aria-controls="messenger-list" aria-label="Написать в мессенджер">
@@ -761,7 +758,7 @@
     <button class="sheet__close" type="button" aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     <p class="sheet__title">Написать нам</p>
     <div class="sheet__links">
-      <a class="sheet__link" href="[MAX_LINK]" target="_blank" rel="noopener">
+      <a class="sheet__link" hidden href="[MAX_LINK]" target="_blank" rel="noopener">
         <span class="sheet__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="g-max-s" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#44C2FF"/><stop offset=".55" stop-color="#4B3BF5"/><stop offset="1" stop-color="#A43CF0"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#g-max-s)"/><g transform="translate(12 12) scale(1.0708) translate(-12.59 -11.9)"><path fill="#fff" fill-rule="evenodd" d="M12.6 5.4a6.3 6.3 0 1 1-3 11.8L6.2 18.4l1-3.3A6.3 6.3 0 0 1 12.6 5.4Zm0 3.1a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z"/></g></svg></span>
         <span class="sheet__text"><span class="sheet__name">MAX</span></span>
       </a>
@@ -782,6 +779,6 @@
   <button class="cookie__btn" type="button">Ок</button>
 </div>
 
-<script src="main.js?v=61" defer></script>
+<script src="main.js?v=63" defer></script>
 </body>
 </html>
