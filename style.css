@@ -1509,3 +1509,16 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .mobile-menu { padding-top: calc(var(--header-h) + 12px); overflow-y: auto; }
   .mobile-menu__nav a { font-size: 24px; padding: 8px 0; }
 }
+
+/* ===== Типографика заголовков: единая шкала, без лишних переносов ===== */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.h2 { max-width: none; line-height: 1.15; text-wrap: balance; }
+.faq .eyebrow { margin-bottom: var(--gap-head); }   /* вместо h2 — тот же отступ до списка вопросов */
+
+@media (max-width: 768px) {
+  :root { --fs-h2: clamp(28px, 7.4vw, 32px); }       /* 375px → 28px, 430px → ~32px */
+  .h2 { margin-bottom: 20px; }
+  .why .h2 .accent { white-space: normal; }
+  .calc .calc__title { font-size: var(--fs-h2); line-height: 1.15; margin-bottom: 20px; white-space: normal; }
+  .text, .review__text { font-size: 16px; line-height: 1.6; }
+}
