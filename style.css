@@ -1585,3 +1585,49 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   /* финальная форма рядом с заголовком */
   .final__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; }
 }
+
+/* ===== Доработки мобильной версии (телефон, не landscape) ===== */
+.carousel-dots, .review__more { display: none; }
+@media (max-width: 768px) and (min-height: 501px), (max-width: 768px) and (orientation: portrait) {
+  /* фото в блоке «Почему VELA»: ниже по высоте, в кадре световые линии на потолке */
+  .photo--sail { aspect-ratio: auto; height: clamp(260px, 46svh, 380px); object-position: 50% 0%; }
+
+  /* «Наши работы» и «Отзывы»: горизонтальная карусель со свайпом (scroll-snap) */
+  .works-grid, .reviews {
+    display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+  }
+  .works-grid::-webkit-scrollbar, .reviews::-webkit-scrollbar { display: none; }
+  .work-card, .review { flex: 0 0 85%; scroll-snap-align: start; }
+  .js .works-grid .reveal, .js .reviews .reveal { opacity: 1; transform: none; }   /* карточки справа за краем экрана не ждут появления */
+  .review:hover { transform: none; }
+  .carousel-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+  .carousel-dots span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .22; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+  .carousel-dots span.is-on { opacity: 1; background: var(--accent); transform: scale(1.25); }
+  .works .carousel-dots { margin-bottom: 4px; }
+
+  /* отзыв: не больше 5 строк, «Читать полностью» раскрывает внутри карточки */
+  .review__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; flex: none; margin-bottom: 16px; }
+  .review.is-open .review__text { display: block; -webkit-line-clamp: unset; overflow: visible; }
+  .review.is-long .review__more { display: block; align-self: flex-start; margin: -4px 0 18px; padding: 4px 0; font-size: 14px; color: var(--accent); border-bottom: 1px solid currentColor; line-height: 1.2; }
+  .review__meta { margin-top: auto; }
+
+  /* шапка уменьшается при прокрутке */
+  .header { transition: height .35s var(--ease), background-color .8s var(--ease), backdrop-filter .8s var(--ease), border-color .8s var(--ease); }
+  .header.is-scrolled { height: 56px; }
+  .logo__name { transition: font-size .35s var(--ease); }
+  .logo__sub { max-height: 12px; transition: opacity .3s var(--ease), max-height .35s var(--ease), margin-top .35s var(--ease); }
+  .header.is-scrolled .logo__name { font-size: 17px; }
+  .header.is-scrolled .logo__sub { opacity: 0; max-height: 0; margin-top: 0; }
+}
+
+/* «Что мы делаем»: пункты светлее, справа «+» / «−» (раскрывающийся список) */
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .svc__btn { align-items: center; color: rgba(247, 242, 234, .8); }
+  .svc__num { color: rgba(247, 242, 234, .6); }
+  .svc__btn::after { content: '+'; margin-left: auto; padding-left: 12px; font-size: 26px; font-weight: 200; line-height: 1; color: var(--sand); transition: transform .4s var(--ease); }
+  .svc__item.is-active .svc__btn { color: #fff; }
+  .svc__item.is-active .svc__name { font-weight: 400; }
+  .svc__item.is-active .svc__btn::after { content: '−'; }
+}

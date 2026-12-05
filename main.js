@@ -876,3 +876,56 @@ $$('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
     document.body.classList.toggle('bar-on', e.intersectionRatio < 0.5);
   }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] }).observe(hero);
 })();
+
+/* ---------- Карусели (портфолио, отзывы): индикатор-точки и «Читать полностью» ---------- */
+(() => {
+  const phone = window.matchMedia('(max-width: 768px) and (min-height: 501px), (max-width: 768px) and (orientation: portrait)');
+  const carousel = scroller => {
+    const items = [...scroller.children];
+    if (items.length < 2) return;
+    const dots = document.createElement('div');
+    dots.className = 'carousel-dots';
+    dots.setAttribute('aria-hidden', 'true');
+    items.forEach(() => dots.append(document.createElement('span')));
+    scroller.after(dots);
+    const upd = () => {
+      const left = scroller.getBoundingClientRect().left + parseFloat(getComputedStyle(scroller).paddingLeft || 0);
+      let best = 0, bd = Infinity;
+      items.forEach((it, i) => { const d = Math.abs(it.getBoundingClientRect().left - left); if (d < bd) { bd = d; best = i; } });
+      if (scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2) best = items.length - 1;
+      [...dots.children].forEach((d, i) => d.classList.toggle('is-on', i === best));
+    };
+    scroller.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    upd();
+  };
+  const wg = $('.works-grid'); if (wg) carousel(wg);
+  const rv = $('.reviews'); if (rv) carousel(rv);
+
+  // отзывы: кнопка «Читать полностью» только у тех, что не влезают в 5 строк
+  $$('.review').forEach(card => {
+    const text = $('.review__text', card);
+    if (!text) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'review__more';
+    btn.textContent = 'Читать полностью';
+    btn.setAttribute('aria-expanded', 'false');
+    text.after(btn);
+    btn.addEventListener('click', () => {
+      const open = card.classList.toggle('is-open');
+      btn.textContent = open ? 'Свернуть' : 'Читать полностью';
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+  const measure = () => {
+    $$('.review').forEach(card => {
+      if (card.classList.contains('is-open')) return;
+      const text = $('.review__text', card);
+      card.classList.toggle('is-long', phone.matches && text.scrollHeight > text.clientHeight + 1);
+    });
+  };
+  measure();
+  window.addEventListener('resize', measure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+})();
