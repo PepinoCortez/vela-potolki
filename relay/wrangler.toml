@@ -1,0 +1,5 @@
+name = "vela-relay"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+# адрес вида https://vela-relay.<ваш-поддомен>.workers.dev
+workers_dev = true

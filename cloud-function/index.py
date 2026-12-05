@@ -1,8 +1,12 @@
 """Приём заявок с сайта VELA (Yandex Cloud Functions, Python 3.12, только стандартная библиотека).
 
 Точка входа: index.handler
-Переменные окружения: TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, SMTP_HOST (по умолчанию smtp.timeweb.ru),
-SMTP_USER, SMTP_PASSWORD, MAIL_TO. Необязательная: EXTRA_ORIGINS (доп. адреса сайта через запятую).
+Переменные окружения: SMTP_HOST (по умолчанию smtp.timeweb.ru), SMTP_USER, SMTP_PASSWORD, MAIL_TO,
+RELAY_URL (адрес Cloudflare Worker, который пересылает заявку в Telegram) и RELAY_SECRET (общий секрет с Worker'ом).
+Необязательная: EXTRA_ORIGINS (доп. адреса сайта через запятую).
+Токен бота и chat id здесь не хранятся: они лежат только в секретах Worker'а (api.telegram.org из РФ недоступен).
+
+Проверка связи с релеем (вкладка «Тестирование», тело события): {"relay_check": true}
 """
 import base64
 import json
@@ -10,8 +14,10 @@ import os
 import re
 import smtplib
 import ssl
-import urllib.parse
+import time
+import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 
@@ -25,6 +31,8 @@ ALLOWED_ORIGINS = {
 ALLOWED_ORIGINS |= {o.strip().rstrip('/') for o in os.environ.get('EXTRA_ORIGINS', '').split(',') if o.strip()}
 
 CONTACTS = ('Звонок', 'WhatsApp', 'Telegram', 'MAX')
+TELEGRAM_TIMEOUT = 4   # секунд: клиент не ждёт долго, если релей недоступен
+UA = 'vela-form/1.0'
 MSK = timezone(timedelta(hours=3))
 
 
@@ -60,19 +68,69 @@ def _send_mail(text, name):
         smtp.send_message(msg)
 
 
+def _safe(message):
+    """Убирает секреты из текста перед записью в лог."""
+    for key in ('RELAY_SECRET', 'SMTP_PASSWORD'):
+        value = os.environ.get(key)
+        if value:
+            message = message.replace(value, '***')
+    return message
+
+
+def _describe(exc):
+    """Короткая причина ошибки для лога: код ответа и description, без секретов."""
+    if isinstance(exc, urllib.error.HTTPError):
+        try:
+            body = json.loads(exc.read().decode('utf-8', 'replace'))
+            detail = body.get('description') or body.get('error') or ''
+            if body.get('status'):
+                detail = f"Telegram {body['status']}: {detail}"
+        except Exception:
+            detail = ''
+        return _safe(f'HTTP {exc.code} {exc.reason} {detail}'.strip())
+    return _safe(f'{type(exc).__name__}: {exc}')
+
+
+def _relay_request(method, payload=None, timeout=TELEGRAM_TIMEOUT):
+    url = os.environ['RELAY_URL']
+    headers = {'X-Relay-Secret': os.environ['RELAY_SECRET'], 'User-Agent': UA}
+    data = None
+    if payload is not None:
+        data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+        headers['Content-Type'] = 'application/json; charset=utf-8'
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode('utf-8'))
+
+
 def _send_telegram(text):
-    url = f"https://api.telegram.org/bot{os.environ['TELEGRAM_TOKEN']}/sendMessage"
-    data = urllib.parse.urlencode({
-        'chat_id': os.environ['TELEGRAM_CHAT_ID'],
-        'text': text,
-        'disable_web_page_preview': 'true',
-    }).encode()
-    with urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=10) as resp:
-        if not json.loads(resp.read().decode()).get('ok'):
-            raise RuntimeError('Telegram вернул ok=false')
+    """Telegram через релей (Cloudflare Worker): прямой api.telegram.org из РФ недоступен."""
+    if not _relay_request('POST', {'text': text}).get('ok'):
+        raise RuntimeError('релей вернул ok=false')
+
+
+def _relay_check():
+    """Диагностика из «Тестирования»: доступен ли Cloudflare и отвечает ли релей. Никаких заявок не шлёт."""
+    result = {}
+    for label, fn in (
+        ('cloudflare', lambda: urllib.request.urlopen(
+            urllib.request.Request('https://www.cloudflare.com/cdn-cgi/trace', headers={'User-Agent': UA}), timeout=5).status),
+        ('relay', lambda: _relay_request('GET', timeout=5)),
+    ):
+        started = time.time()
+        try:
+            result[label] = {'ok': True, 'answer': fn(), 'ms': round((time.time() - started) * 1000)}
+        except Exception as exc:
+            result[label] = {'ok': False, 'error': _describe(exc), 'ms': round((time.time() - started) * 1000)}
+    print('relay_check:', json.dumps(result, ensure_ascii=False))
+    return {'statusCode': 200, 'headers': {'Content-Type': 'application/json'}, 'body': json.dumps(result, ensure_ascii=False)}
 
 
 def handler(event, context):
+    # служебная проверка связи: приходит только из консоли («Тестирование»), у HTTP-вызовов всегда есть httpMethod
+    if event.get('relay_check') is True and not event.get('httpMethod'):
+        return _relay_check()
+
     headers = {k.lower(): v for k, v in (event.get('headers') or {}).items()}
     origin = headers.get('origin', '').rstrip('/')
     allowed = origin if origin in ALLOWED_ORIGINS else None
@@ -129,13 +187,19 @@ def handler(event, context):
     lines.append(f'Время заявки: {datetime.now(MSK):%d.%m.%Y %H:%M:%S} (МСК)')
     text = '\n'.join(lines)
 
-    delivered = False
-    for send in (lambda: _send_mail(text, name), lambda: _send_telegram(text)):
+    # почта и Telegram — параллельно; ошибка одного канала не должна терять заявку
+    def attempt(label, send):
         try:
             send()
-            delivered = True
-        except Exception as exc:  # ошибка одного канала не должна терять заявку
-            print(f'Ошибка отправки: {type(exc).__name__}: {exc}'.replace(os.environ.get('TELEGRAM_TOKEN', '\0'), '***'))
+            return True
+        except Exception as exc:
+            print(f'Ошибка отправки ({label}): {_describe(exc)}')
+            return False
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(attempt, 'почта', lambda: _send_mail(text, name)),
+                   pool.submit(attempt, 'telegram', lambda: _send_telegram(text))]
+        delivered = any([f.result() for f in futures])
 
     if delivered:
         return _response(200, {'ok': True}, allowed)
