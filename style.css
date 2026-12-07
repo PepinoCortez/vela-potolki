@@ -1685,3 +1685,8 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .hero__facts .hero__price, .hero__facts .hero__meta { display: block; }
   .hero__facts .hero__price::after { content: none; }
 }
+
+/* ===== Нижняя панель: адаптация к фону секции (переключается из main.js по data-theme) ===== */
+.mobile-bar { transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
+.js .mobile-bar { transition: opacity .35s var(--ease), transform .35s var(--ease), background-color .25s ease, border-color .25s ease, color .25s ease; }
+.mobile-bar--light { background: rgba(247, 242, 234, .92); border-top-color: var(--line-light); color: var(--cocoa); }

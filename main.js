@@ -892,6 +892,25 @@ $$('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
   }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] }).observe(hero);
 })();
 
+/* ---------- Нижняя панель: светлая на тёмных секциях (data-theme="dark"), тёмная на светлых и на первом экране ---------- */
+(() => {
+  const bar = $('.mobile-bar');
+  const secs = $$('[data-theme]');
+  if (!bar || !secs.length || !('IntersectionObserver' in window)) return;
+  const under = new Set();
+  const apply = () => {
+    let top = null, best = -Infinity;
+    under.forEach(el => { const t = el.getBoundingClientRect().top; if (t > best) { best = t; top = el; } });
+    bar.classList.toggle('mobile-bar--light', !!top && top.dataset.theme === 'dark');
+  };
+  // следим за полосой у нижнего края экрана — там находится панель
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => e.isIntersecting ? under.add(e.target) : under.delete(e.target));
+    apply();
+  }, { rootMargin: '-92% 0px 0px 0px', threshold: 0 });
+  secs.forEach(el => io.observe(el));
+})();
+
 /* ---------- Карусели (портфолио, отзывы): индикатор-точки и «Читать полностью» ---------- */
 (() => {
   const phone = window.matchMedia('(max-width: 768px) and (min-height: 501px), (max-width: 768px) and (orientation: portrait)');
