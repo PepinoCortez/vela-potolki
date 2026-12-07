@@ -274,7 +274,7 @@ body.is-locked { overflow: hidden; }
 
 
 .hero__title {
-  font-weight: 400;
+  font-weight: 300;
   font-size: clamp(38px, min(8.5vw, 13svh), 124px);  /* на невысоких экранах чуть меньше */
   line-height: .98;
   letter-spacing: .01em;
