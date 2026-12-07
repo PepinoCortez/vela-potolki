@@ -31,7 +31,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-cyrillic.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/img/hero-2560.webp" imagesrcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w, assets/img/hero-3840.webp 3840w" imagesizes="100vw" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=157">
+  <link rel="stylesheet" href="style.css?v=159">
   <script>document.documentElement.classList.add('js')</script>
 
   <script type="application/ld+json">
@@ -148,7 +148,7 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__bg" aria-hidden="true">
       <!-- ФОТО: assets/img/hero-*.webp — потолок с подсветкой крупным планом, от 2600 px по ширине -->
-      <img src="assets/img/hero-2560.webp" srcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w, assets/img/hero-3840.webp 3840w" sizes="100vw" alt="" width="3840" height="1814" fetchpriority="high" decoding="async">
+      <img src="assets/img/hero-2560.webp" srcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w, assets/img/hero-3840.webp 3840w" sizes="100vw" alt="" width="3840" height="1814" fetchpriority="high">
     </div>
 
     <div class="container hero__content">
@@ -164,6 +164,15 @@
       </div>
     </div>
   </section>
+  <script>
+    /* фон и текст первого экрана появляются вместе: ждём загрузку картинки (но не дольше 1.5 с) */
+    (function () {
+      var h = document.querySelector('.hero'), i = h.querySelector('.hero__bg img');
+      function go() { h.classList.add('is-ready'); }
+      if (i.complete && i.naturalWidth) go();
+      else { i.addEventListener('load', go); i.addEventListener('error', go); setTimeout(go, 1500); }
+    })();
+  </script>
 
   <!-- ===== 3. ПОЧЕМУ VELA ===== -->
   <section class="section section--light why" id="why" aria-labelledby="why-title">

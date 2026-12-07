@@ -274,7 +274,7 @@ body.is-locked { overflow: hidden; }
 
 
 .hero__title {
-  font-weight: 200;
+  font-weight: 400;
   font-size: clamp(38px, min(8.5vw, 13svh), 124px);  /* на невысоких экранах чуть меньше */
   line-height: .98;
   letter-spacing: .01em;
@@ -1488,9 +1488,12 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 }
 
 /* ===== Первый экран показывается сразу: текст hero не ждёт JS и загрузки страницы ===== */
-.js .hero .reveal { opacity: 1; transform: none; transition: none; animation: hero-in .7s var(--ease) both; }
+.js .hero .reveal { opacity: 0; transform: none; transition: none; }
+.js .hero.is-ready .reveal { opacity: 1; animation: hero-in .7s var(--ease) both; }   /* текст появляется вместе с фоном, а не раньше него */
+.js .hero__bg img { opacity: 0; transition: opacity .8s var(--ease); }
+.js .hero.is-ready .hero__bg img { opacity: 1; }
 @keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
-@media (prefers-reduced-motion: reduce) { .js .hero .reveal { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .js .hero.is-ready .reveal { animation: none; } .js .hero__bg img { transition: none; } }
 
 /* MAX временно скрыт (пока нет профиля): убрать hidden в index.html */
 .msgr[hidden], .social-item[hidden], .messenger__item[hidden], .sheet__link[hidden] { display: none !important; }
