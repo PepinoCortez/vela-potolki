@@ -1620,9 +1620,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .header { transition: height .35s var(--ease), background-color .8s var(--ease), backdrop-filter .8s var(--ease), border-color .8s var(--ease); }
   .header.is-scrolled { height: 56px; }
   .logo__name { transition: font-size .35s var(--ease); }
-  .logo__sub { max-height: 12px; transition: opacity .3s var(--ease), max-height .35s var(--ease), margin-top .35s var(--ease); }
   .header.is-scrolled .logo__name { font-size: 17px; }
-  .header.is-scrolled .logo__sub { opacity: 0; max-height: 0; margin-top: 0; }
 }
 
 /* «Что мы делаем»: пункты светлее, справа «+» / «−» (раскрывающийся список) */
