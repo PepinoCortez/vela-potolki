@@ -1678,3 +1678,10 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .hero__facts .hero__price, .hero__facts .hero__meta { display: inline; margin: 0; font-size: clamp(22px, 1.7vw, 24px); line-height: 1.25; font-weight: 300; letter-spacing: -.005em; color: rgba(247, 242, 234, .85); }
   .hero__facts .hero__price::after { content: ' · '; }
 }
+
+/* ===== Телефон уже 400px: факты на первом экране в две строки, без разделителя ===== */
+@media (max-width: 399px) {
+  .hero__facts { white-space: normal; font-size: clamp(10px, calc((100vw - 2 * var(--gutter)) / 29.5), 15px); }
+  .hero__facts .hero__price, .hero__facts .hero__meta { display: block; }
+  .hero__facts .hero__price::after { content: none; }
+}
