@@ -16,9 +16,9 @@ const PRICES = {
   // Цена потолка ЗА м² ПОД КЛЮЧ (полотно + профиль + 4 угла + монтаж):
   // ceilingPrices[вид потолка][класс]. На карточках классов цена не показывается: итог зависит от допов.
   ceilingPrices: {
-    classic:  { standard: null, premium: null, deluxe: null },   // Классический
-    shadow:   { standard: null, premium: null, deluxe: null },   // Теневой
-    floating: { standard: null, premium: null, deluxe: null }    // Парящий с подсветкой (лента включена)
+    classic:  { standard: null, premium: null },   // Классический
+    shadow:   { standard: null, premium: null },   // Теневой
+    floating: { standard: null, premium: null }    // Парящий с подсветкой (лента включена)
   },
 
   spotLight: null,        // светильник, ₽ за шт.
@@ -50,9 +50,8 @@ const CANVAS_TYPES = {
   fabric: { label: 'Тканевое',   hint: 'Фактура ткани, дышащий материал' }
 };
 const CEILING_CLASSES = {
-  standard: { label: 'Стандарт', tagline: 'Надёжные материалы по доступной цене' },
-  premium:  { label: 'Премиум',  tagline: 'Оптимальное качество и цена' },
-  deluxe:   { label: 'Делюкс',   tagline: 'Лучшие материалы и сложные решения' }
+  standard: { label: 'Стандарт', tagline: 'Надёжные материалы по рыночной цене' },
+  premium:  { label: 'Премиум',  tagline: 'Профиль и комплектующие премиум-класса' }
 };
 
 document.documentElement.classList.add('js');
@@ -418,7 +417,7 @@ const calc = (() => {
   };
   const summaryEl = $('#calc-summary');
   const AREA_MIN = 1, AREA_MAX = 150;
-  const DEFAULT_KIND = 'classic', DEFAULT_CLASS = 'premium', DEFAULT_CANVAS = 'matte';
+  const DEFAULT_KIND = 'classic', DEFAULT_CLASS = 'standard', DEFAULT_CANVAS = 'matte';
   let uid = 0, total = 0;
   // Ничего из калькулятора не сохраняется (ни localStorage, ни cookie): при каждой загрузке — значения по умолчанию.
 
