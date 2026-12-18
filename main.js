@@ -486,7 +486,7 @@ const calc = (() => {
       { price: PRICES.curtainPerMeter[d.rows][d.cls], qty: d.curtain, base: d.curtain,
         text: `скрытый карниз ${num(d.curtain)}\u00A0п.м, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}` },
       { price: PRICES.tilePerMeter,    qty: d.tile ? 1 : 0,      base: d.perimeter,
-        text: 'монтаж в плитку' },
+        text: 'монтаж по плитке/керамограниту' },
       { price: PRICES.highCeiling,     qty: d.high ? 1 : 0,      base: d.area,
         text: 'высота потолка больше 3 м' },
       { price: PRICES.dismantling,     qty: d.dismantle ? 1 : 0, base: d.area,
