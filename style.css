@@ -1698,3 +1698,13 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .calc .room__card .field-group__text { flex: 1; min-width: 0; align-items: flex-start; margin-bottom: 0; text-align: left; }
   .calc .field-group__text .kind-hint { text-align: left; margin-top: 2px; }
 }
+
+/* ===== «Карниз»: компактный переключатель «Однорядный / Двухрядный» под счётчиком ===== */
+.calc .room__card [data-curtain-rows][hidden] { display: none !important; }
+.calc .room__card .segmented--mini { height: 36px; width: max-content; max-width: 100%; margin-top: 12px; grid-auto-columns: auto; }
+.calc .room__card .segmented--mini .segmented__item > span { font-size: 12px; padding: 0 6px; }
+.calc .room__steppers:has([data-curtain-rows]) { align-items: start; }   /* счётчики ряда «Конструкция» на одной линии */
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .calc .room__card .field-group:has([data-curtain-rows]) { flex-wrap: wrap; }
+  .calc .room__card .segmented--mini { flex: 0 0 100%; width: auto; max-width: none; margin: 8px 0 4px; grid-auto-columns: minmax(0, 1fr); }
+}

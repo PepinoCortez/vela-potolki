@@ -28,7 +28,11 @@ const PRICES = {
   extraCorner: { classic: null, shadow: null, floating: null },
 
   pipeBypass: null,         // обход трубы, ₽ за шт.
-  curtainPerMeter: null,    // скрытый карниз, ₽ за п.м
+  // скрытый карниз, ₽ за п.м: [однорядный / двухрядный][класс] (значения-заглушки, цены пока не заданы)
+  curtainPerMeter: {
+    single: { standard: null, premium: null },
+    double: { standard: null, premium: null }
+  },
   lightLinesPerMeter: null, // световая линия, ₽ за п.м
   tracksPerMeter: null,     // трек (шинопровод), ₽ за п.м
   tapePerMeter: 100,        // подсветка лентой (монтаж, без ленты), ₽ за п.м — одинаково для Стандарта и Премиума
@@ -49,6 +53,10 @@ const CANVAS_TYPES = {
   satin:  { label: 'Сатиновое',  hint: 'Мягкий перламутровый отблеск' },
   glossy: { label: 'Глянцевое',  hint: 'Отражает свет, визуально выше потолок' },
   fabric: { label: 'Тканевое',   hint: 'Фактура ткани, дышащий материал' }
+};
+const CURTAIN_ROWS = {
+  single: { label: 'Однорядный' },
+  double: { label: 'Двухрядный' }
 };
 const CEILING_CLASSES = {
   standard: { label: 'Стандарт', tagline: 'Надёжные материалы по рыночной цене' },
@@ -448,6 +456,7 @@ const calc = (() => {
       corners: st('corners'),
       pipes: st('pipes'),
       curtain: st('curtain'),
+      rows: $('[data-f="rows"]:checked', room).value,
       tile: field(room, 'tile').checked,
       high: field(room, 'high').checked,
       dismantle: field(room, 'dismantle').checked
@@ -474,8 +483,8 @@ const calc = (() => {
         text: `${d.corners}\u00A0доп.\u00A0${plural(d.corners, ['угол', 'угла', 'углов'])}` },
       { price: PRICES.pipeBypass,      qty: d.pipes,       base: d.pipes,
         text: `${d.pipes}\u00A0${plural(d.pipes, ['обход трубы', 'обхода труб', 'обходов труб'])}` },
-      { price: PRICES.curtainPerMeter, qty: d.curtain,     base: d.curtain,
-        text: `скрытый карниз ${num(d.curtain)}\u00A0п.м` },
+      { price: PRICES.curtainPerMeter[d.rows][d.cls], qty: d.curtain, base: d.curtain,
+        text: `скрытый карниз ${num(d.curtain)}\u00A0п.м, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}` },
       { price: PRICES.tilePerMeter,    qty: d.tile ? 1 : 0,      base: d.perimeter,
         text: 'монтаж в плитку' },
       { price: PRICES.highCeiling,     qty: d.high ? 1 : 0,      base: d.area,
@@ -540,6 +549,7 @@ const calc = (() => {
     updateClassHint(room);
     updateCanvasHint(room);
     const d = readRoom(room);
+    $('[data-curtain-rows]', room).hidden = d.curtain <= 0;   // однорядный / двухрядный — только когда карниз выбран
     // примерная цена «от … ₽» — сумма известных цен (пока цены не заданы, это «от 0 ₽»)
     total = Math.ceil(priceRoom(d) / 100) * 100;     // округление вверх до 100 ₽
     showTotal(total);
@@ -586,6 +596,14 @@ const calc = (() => {
       const label = el('label', 'segmented__item');
       label.append(radio(`canvas-${id}`, key, 'canvas', key === DEFAULT_CANVAS), el('span', '', c.label));
       canvases.appendChild(label);
+    });
+
+    // карниз: однорядный / двухрядный (по умолчанию двухрядный), виден только при карнизе больше 0
+    const rows = $('[data-curtain-rows]', room);
+    Object.entries(CURTAIN_ROWS).forEach(([key, r]) => {
+      const label = el('label', 'segmented__item');
+      label.append(radio(`rows-${id}`, key, 'rows', key === 'double'), el('span', '', r.label));
+      rows.appendChild(label);
     });
 
     // класс — тот же переключатель, что и вид потолка
