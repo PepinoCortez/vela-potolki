@@ -1723,11 +1723,15 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 }
 
 /* ===== Видео в «Почему VELA» и «Наших работах» ===== */
-.work-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+/* постер карточки: неподвижный кадр, в форме 4:5 в кадре потолок и свет */
+.work-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; }
 .work-card__play {
-  position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
-  background: rgba(40, 32, 27, .55); color: #fff; font-size: 10px; line-height: 1; padding-left: 2px; pointer-events: none;
+  position: absolute; top: 50%; left: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(247, 242, 234, .55); border: 1px solid rgba(255, 255, 255, .7); color: var(--night);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: none; transition: transform .4s var(--ease), background .4s var(--ease);
 }
+.work-card__play svg { width: 24px; height: 24px; margin-left: 3px; }
+.work-card__media:hover .work-card__play, .work-card__media:focus-visible .work-card__play { transform: scale(1.08); background: rgba(247, 242, 234, .75); }
 .work-card__media[data-video] { cursor: pointer; }
 .lightbox [hidden] { display: none !important; }
 .lightbox__video { display: block; max-width: 100%; max-height: calc(100dvh - 110px); width: auto; height: auto; border-radius: 12px; background: #000; }
@@ -1776,3 +1780,9 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 .why-video__sound svg { width: 20px; height: 20px; }
 .why-video__sound:hover, .why-video__sound:focus-visible { transform: scale(1.08); }
 @media (prefers-reduced-motion: reduce) { .why-video__stage, .why-video__play, .why-video__sound { transition: none; } }
+
+/* ===== «Наши работы»: карточки 4:5; десктоп от 900px — лента, в окне 3 карточки, стрелки «‹ ›» по краям; телефон — свайп-карусель ===== */
+.work-card__media, .work-card--big .work-card__media { aspect-ratio: 4 / 5; flex: none; }
+@media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px) {
+  .works-grid .work-card { flex: 0 0 calc((100% - 40px) / 3); }
+}
