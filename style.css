@@ -313,7 +313,6 @@ body.is-locked { overflow: hidden; }
 /* ---------- Фото ---------- */
 .photo { width: 100%; border-radius: var(--radius); object-fit: cover; }
 .photo--sail { border-radius: var(--radius) 120px var(--radius) var(--radius); aspect-ratio: 4 / 5; }
-.photo--sail:where(video) { display: block; height: auto; }   /* у <video> нет сброса height:auto, как у <img>: форма 4:5 по ширине колонки */
 @media (min-width: 1200px) { .photo--sail { border-radius: var(--radius) 160px var(--radius) var(--radius); } }
 
 /* ---------- 3. Почему VELA ---------- */
@@ -1757,14 +1756,23 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 @media (min-width: 1100px) { .works-grid .work-card { flex-basis: calc((100% - 60px) / 4); } }
 @media (max-height: 500px) and (orientation: landscape) { .works-grid { gap: 12px; } .works-grid .work-card { flex-basis: calc((100% - 36px) / 4); } }
 
-/* «Почему VELA», видео: точка фокуса — потолок и свет в форме 4:5 (на телефоне тоже) */
-video.photo--sail { object-position: 50% 40%; }
-
-/* ===== «Наши работы», десктоп от 900px: редакционная сетка — слева большая вертикальная карточка (два ряда), справа 2×2; без ленты и стрелок ===== */
-@media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px) {
-  .works-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 24px 20px; overflow: visible; scroll-snap-type: none; }
-  .works-grid .work-card { flex: none; }
-  .works-grid .work-card--big { grid-column: 1; grid-row: 1 / span 2; }
-  .works-grid .work-card--big .work-card__media { flex: 1; aspect-ratio: auto; min-height: 0; }
-  .works-arrow, .works-arrow:disabled { display: none; }
+/* ===== «Почему VELA»: фото с кнопкой «▶»; по нажатию поверх плавно появляется видео в той же форме 4:5 ===== */
+.why-video { position: relative; border-radius: var(--radius) 120px var(--radius) var(--radius); overflow: hidden; cursor: pointer; }
+@media (min-width: 1200px) { .why-video { border-radius: var(--radius) 160px var(--radius) var(--radius); } }
+.why-video__play, .why-video__sound {
+  display: grid; place-items: center; padding: 0; font-family: inherit; cursor: pointer; color: var(--night);
+  background: rgba(247, 242, 234, .55); border: 1px solid rgba(255, 255, 255, .7);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: transform .4s var(--ease), background .4s var(--ease), opacity .5s var(--ease);
 }
+.why-video__play { position: absolute; top: 50%; left: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; z-index: 2; }
+.why-video__play svg { width: 26px; height: 26px; margin-left: 3px; }
+.why-video__play:hover, .why-video__play:focus-visible { transform: scale(1.08); background: rgba(247, 242, 234, .75); }
+.why-video__stage { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity .7s var(--ease); background: #000; }
+.why-video.is-playing .why-video__stage { opacity: 1; }
+.why-video__player { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.why-video.is-playing:not(.is-paused) .why-video__play { opacity: 0; pointer-events: none; }
+.why-video__sound { position: absolute; right: 16px; bottom: 16px; width: 40px; height: 40px; border-radius: 50%; z-index: 3; }
+.why-video__sound svg { width: 20px; height: 20px; }
+.why-video__sound:hover, .why-video__sound:focus-visible { transform: scale(1.08); }
+@media (prefers-reduced-motion: reduce) { .why-video__stage, .why-video__play, .why-video__sound { transition: none; } }

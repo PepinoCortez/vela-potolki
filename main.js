@@ -336,6 +336,55 @@ $$('dialog.modal').forEach(dlg => {
   document.addEventListener('visibilitychange', () => seen.forEach(v => document.hidden ? v.pause() : play(v)));
 })();
 
+/* ---------- «Почему VELA»: фото + «▶»; по нажатию поверх фото появляется видео со звуком, по окончании возвращается фото ---------- */
+(() => {
+  const box = $('[data-why-video]');
+  if (!box) return;
+  const phone = window.matchMedia('(max-width: 768px)');
+  const ICON_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z M15 8.5a5 5 0 0 1 0 7 M17.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z M16 9.5l5 5 M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  let stage = null, vid = null, snd = null;
+
+  const close = () => {
+    if (!stage) return;
+    const s = stage;
+    box.classList.remove('is-playing', 'is-paused');
+    stage = vid = snd = null;
+    setTimeout(() => s.remove(), reduceMotion ? 0 : 750);   // после плавного скрытия видео убирается со страницы
+  };
+  const start = () => {
+    stage = document.createElement('div');
+    stage.className = 'why-video__stage';
+    vid = document.createElement('video');
+    vid.className = 'why-video__player';
+    vid.playsInline = true;
+    vid.setAttribute('playsinline', '');
+    vid.preload = 'auto';
+    vid.src = (phone.matches && box.dataset.srcMobile) || box.dataset.src;
+    snd = document.createElement('button');
+    snd.type = 'button';
+    snd.className = 'why-video__sound';
+    const syncSound = () => { snd.innerHTML = vid.muted ? ICON_OFF : ICON_ON; snd.setAttribute('aria-label', vid.muted ? 'Включить звук' : 'Выключить звук'); };
+    syncSound();
+    snd.addEventListener('click', e => { e.stopPropagation(); vid.muted = !vid.muted; syncSound(); });
+    stage.append(vid, snd);
+    box.append(stage);
+    const v = vid;
+    v.addEventListener('playing', () => { if (v === vid) { box.classList.add('is-playing'); box.classList.remove('is-paused'); } });
+    v.addEventListener('pause', () => { if (v === vid && !v.ended) box.classList.add('is-paused'); });
+    v.addEventListener('play', () => { if (v === vid) box.classList.remove('is-paused'); });
+    v.addEventListener('ended', close);
+    const p = v.play();
+    if (p) p.catch(() => { v.muted = true; syncSound(); const q = v.play(); if (q) q.catch(() => close()); });   // если браузер не дал запустить со звуком — запуск без звука
+  };
+
+  box.addEventListener('click', e => {
+    if (e.target.closest('.why-video__sound')) return;
+    if (!vid) { start(); return; }
+    if (vid.paused) vid.play(); else vid.pause();   // клик по видео — пауза / воспроизведение
+  });
+})();
+
 /* ---------- «Наши работы», десктоп: стрелки «‹ ›» у горизонтальной ленты ---------- */
 (() => {
   const strip = $('.works-strip');

@@ -31,7 +31,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-cyrillic.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/img/hero-2560.webp" imagesrcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w, assets/img/hero-3840.webp 3840w" imagesizes="100vw" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=174">
+  <link rel="stylesheet" href="style.css?v=175">
   <script>document.documentElement.classList.add('js')</script>
 
   <script type="application/ld+json">
@@ -191,8 +191,11 @@
         </ul>
       </div>
       <div class="why__media reveal">
-        <!-- ВИДЕО: promo-15s-1080.mp4 (десктоп) / promo-15s-mute.mp4 (телефон до 768px), постер promo-15s.jpg, 4:5; грузится и играет, только когда блок на экране (main.js) -->
-        <video class="photo photo--sail" role="img" aria-label="Минималистичная гостиная: натяжной потолок со световыми линиями и подсветкой по периметру" poster="assets/video/promo-15s.jpg" data-src="assets/video/promo-15s-1080.mp4" data-src-mobile="assets/video/promo-15s-mute.mp4" autoplay muted loop playsinline preload="none"></video>
+        <!-- ФОТО: assets/img/why.webp — вертикальное 1200×1500 (4:5). По нажатию на фото/кнопку «▶» поверх открывается видео assets/video/promo-15s.mp4 (на телефоне promo-15s-720.mp4), со звуком; до нажатия видео на странице нет (main.js) -->
+        <div class="why-video" data-why-video data-src="assets/video/promo-15s.mp4" data-src-mobile="assets/video/promo-15s-720.mp4">
+          <img class="photo photo--sail" src="assets/img/why.webp?v=4" alt="Минималистичная гостиная: натяжной потолок со световыми линиями и подсветкой по периметру" width="1200" height="1500" loading="lazy" decoding="async">
+          <button class="why-video__play" type="button" aria-label="Смотреть видео"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
+        </div>
       </div>
     </div>
   </section>
@@ -821,6 +824,6 @@
   <button class="cookie__btn" type="button">Ок</button>
 </div>
 
-<script src="main.js?v=80" defer></script>
+<script src="main.js?v=81" defer></script>
 </body>
 </html>
