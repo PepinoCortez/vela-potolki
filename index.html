@@ -31,7 +31,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-cyrillic.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/img/hero-2560.webp" imagesrcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w, assets/img/hero-3840.webp 3840w" imagesizes="100vw" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=171">
+  <link rel="stylesheet" href="style.css?v=172">
   <script>document.documentElement.classList.add('js')</script>
 
   <script type="application/ld+json">
@@ -191,8 +191,8 @@
         </ul>
       </div>
       <div class="why__media reveal">
-        <!-- ФОТО: assets/img/why.webp — вертикальное 1200×1500 (4:5) -->
-        <img class="photo photo--sail" src="assets/img/why.webp?v=4" alt="Минималистичная гостиная: натяжной потолок со световыми линиями и подсветкой по периметру" width="1200" height="1500" loading="lazy" decoding="async">
+        <!-- ВИДЕО: assets/video/promo-15s-mute.mp4 (постер promo-15s.jpg), 4:5; грузится и играет, только когда блок на экране (main.js) -->
+        <video class="photo photo--sail" role="img" aria-label="Минималистичная гостиная: натяжной потолок со световыми линиями и подсветкой по периметру" poster="assets/video/promo-15s.jpg" data-src="assets/video/promo-15s-mute.mp4" width="1200" height="1500" autoplay muted loop playsinline preload="none"></video>
       </div>
     </div>
   </section>
@@ -297,37 +297,63 @@
       </div>
     </div>
 
-    <!-- ПОРТФОЛИО: фото лежат в assets/works/ (portfolio-1.webp … portfolio-4.webp); подписи и цитаты — заглушки -->
+    <!-- ПОРТФОЛИО: видео в assets/video/ (work-NNNN.mp4 — полное, work-NNNN-loop.mp4 — превью в карточке, work-NNNN.jpg — постер); метраж «— м²» впишите сами -->
     <div class="container">
-      <div class="works-grid">
+      <div class="works-strip">
+        <button type="button" class="works-arrow works-arrow--prev" aria-label="Предыдущие работы" disabled>‹</button>
+        <div class="works-grid">
         <article class="work-card reveal">
-          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Прихожая: магнитные треки со световыми линиями на потолке"><img class="work-photo work-photo--1" src="assets/works/portfolio-1.webp?v=3" alt="Прихожая: магнитные треки со световыми линиями на потолке" width="840" height="1200" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox data-video="assets/video/work-8193.mp4" data-poster="assets/video/work-8193.jpg" role="button" tabindex="0" aria-label="Открыть видео: Холл: магнитный трек со световыми линиями и споты">
+            <video class="work-vid" poster="assets/video/work-8193.jpg" data-src="assets/video/work-8193-loop.mp4" width="540" height="960" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span class="work-card__play" aria-hidden="true">▶</span>
+          </div>
           <div class="work-card__body">
-            <p class="work-card__title">Прихожая · 12 м²</p>
-            <p class="work-card__sub">Магнитные треки со световыми линиями</p>
+            <p class="work-card__title">Холл · — м²</p>
+            <p class="work-card__sub">Магнитный трек со световыми линиями и споты</p>
           </div>
         </article>
         <article class="work-card reveal">
-          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Гостиная: два магнитных трека со спотами"><img class="work-photo work-photo--2" src="assets/works/portfolio-2.webp?v=3" alt="Гостиная: два магнитных трека со спотами" width="736" height="920" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox data-video="assets/video/work-8118.mp4" data-poster="assets/video/work-8118.jpg" role="button" tabindex="0" aria-label="Открыть видео: Санузел: световые линии по периметру и ступенчатый потолок со спотами">
+            <video class="work-vid" poster="assets/video/work-8118.jpg" data-src="assets/video/work-8118-loop.mp4" width="540" height="960" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span class="work-card__play" aria-hidden="true">▶</span>
+          </div>
           <div class="work-card__body">
-            <p class="work-card__title">Гостиная · 28 м²</p>
-            <p class="work-card__sub">Два магнитных трека со спотами</p>
+            <p class="work-card__title">Санузел · — м²</p>
+            <p class="work-card__sub">Световые линии по периметру и ступенчатый потолок со спотами</p>
           </div>
         </article>
         <article class="work-card reveal">
-          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Спальня: парящий потолок, ниша для штор и точечные светильники"><img class="work-photo work-photo--3" src="assets/works/portfolio-3.webp?v=3" alt="Спальня: парящий потолок, ниша для штор и точечные светильники" width="1200" height="900" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox data-video="assets/video/work-7988.mp4" data-poster="assets/video/work-7988.jpg" role="button" tabindex="0" aria-label="Открыть видео: Гостиная: световые линии, люстра и подсветка по периметру">
+            <video class="work-vid" poster="assets/video/work-7988.jpg" data-src="assets/video/work-7988-loop.mp4" width="540" height="960" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span class="work-card__play" aria-hidden="true">▶</span>
+          </div>
           <div class="work-card__body">
-            <p class="work-card__title">Спальня · 16 м²</p>
-            <p class="work-card__sub">Парящий потолок, ниша для штор и точечные светильники</p>
+            <p class="work-card__title">Гостиная · — м²</p>
+            <p class="work-card__sub">Световые линии, люстра и подсветка по периметру</p>
           </div>
         </article>
         <article class="work-card reveal">
-          <div class="work-card__media" data-lightbox role="button" tabindex="0" aria-label="Открыть фото крупно: Прихожая: парящий потолок с контурной подсветкой"><img class="work-photo work-photo--4" src="assets/works/portfolio-4.webp?v=3" alt="Прихожая: парящий потолок с контурной подсветкой" width="736" height="1104" loading="lazy" decoding="async"></div>
+          <div class="work-card__media" data-lightbox data-video="assets/video/work-7693.mp4" data-poster="assets/video/work-7693.jpg" role="button" tabindex="0" aria-label="Открыть видео: Коридор: контурная подсветка-рамка, споты и подсветка по периметру">
+            <video class="work-vid" poster="assets/video/work-7693.jpg" data-src="assets/video/work-7693-loop.mp4" width="540" height="960" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span class="work-card__play" aria-hidden="true">▶</span>
+          </div>
           <div class="work-card__body">
-            <p class="work-card__title">Прихожая · 9 м²</p>
-            <p class="work-card__sub">Парящий потолок с контурной подсветкой</p>
+            <p class="work-card__title">Коридор · — м²</p>
+            <p class="work-card__sub">Контурная подсветка-рамка, споты и подсветка по периметру</p>
           </div>
         </article>
+        <article class="work-card reveal">
+          <div class="work-card__media" data-lightbox data-video="assets/video/work-7487.mp4" data-poster="assets/video/work-7487.jpg" role="button" tabindex="0" aria-label="Открыть видео: Прихожая: световые линии и магнитный трек, споты, подсветка у мрамора">
+            <video class="work-vid" poster="assets/video/work-7487.jpg" data-src="assets/video/work-7487-loop.mp4" width="540" height="960" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span class="work-card__play" aria-hidden="true">▶</span>
+          </div>
+          <div class="work-card__body">
+            <p class="work-card__title">Прихожая · — м²</p>
+            <p class="work-card__sub">Световые линии и магнитный трек, споты, подсветка у мрамора</p>
+          </div>
+        </article>
+        </div>
+        <button type="button" class="works-arrow works-arrow--next" aria-label="Следующие работы">›</button>
       </div>
       <button type="button" class="btn btn--primary works__cta" data-open-request="plain">Обсудить ваш проект <span aria-hidden="true">→</span></button>
     </div>
@@ -560,11 +586,12 @@
   </form>
 </dialog>
 
-<!-- ===== ЛАЙТБОКС: фото портфолио крупно ===== -->
-<dialog class="lightbox" id="lightbox" aria-label="Фото работы">
+<!-- ===== ЛАЙТБОКС: видео (или фото) портфолио крупно ===== -->
+<dialog class="lightbox" id="lightbox" aria-label="Работа крупно">
   <button class="lightbox__close" type="button" aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
   <figure class="lightbox__fig">
     <img class="lightbox__img" src="" alt="">
+    <video class="lightbox__video" controls playsinline preload="none" hidden></video>
     <figcaption class="lightbox__cap"></figcaption>
   </figure>
 </dialog>
@@ -794,6 +821,6 @@
   <button class="cookie__btn" type="button">Ок</button>
 </div>
 
-<script src="main.js?v=77" defer></script>
+<script src="main.js?v=78" defer></script>
 </body>
 </html>

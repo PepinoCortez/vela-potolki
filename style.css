@@ -1721,3 +1721,37 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   /* нет подсказки — под счётчиком пустое место той же высоты */
   .calc .room__card .field-group:has(.stepper):not(:has(.field-group__text))::after { content: ''; order: 3; display: block; height: 19.5px; margin-top: 10px; }
 }
+
+/* ===== Видео в «Почему VELA» и «Наших работах» ===== */
+.work-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.work-card__play {
+  position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(40, 32, 27, .55); color: #fff; font-size: 10px; line-height: 1; padding-left: 2px; pointer-events: none;
+}
+.work-card__media[data-video] { cursor: pointer; }
+.lightbox [hidden] { display: none !important; }
+.lightbox__video { display: block; max-width: 100%; max-height: calc(100dvh - 110px); width: auto; height: auto; border-radius: 12px; background: #000; }
+.works-strip { position: relative; }
+.works-arrow { display: none; }
+.js .works-grid .reveal { opacity: 1; transform: none; }   /* карточки за краем ленты не ждут появления */
+
+/* десктоп и широкий планшет: горизонтальная лента со стрелками (на телефоне — свайп-карусель с точками, правила выше) */
+@media (min-width: 769px), (max-height: 500px) and (orientation: landscape) {
+  .works-grid {
+    display: flex; gap: 20px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .works-grid::-webkit-scrollbar { display: none; }
+  .work-card { flex: 0 0 calc((100% - 20px) / 2); scroll-snap-align: start; }
+  .works-arrow {
+    position: absolute; top: var(--arrow-top, 40%); z-index: 2; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%;
+    display: grid; place-items: center; padding: 0 0 3px; font-size: 26px; line-height: 1; font-family: inherit;
+    border: 1px solid var(--line-light); background: rgba(255, 255, 255, .92); color: var(--night); cursor: pointer;
+    box-shadow: 0 4px 16px rgba(40, 32, 27, .16); transition: opacity .3s var(--ease), background .3s var(--ease);
+  }
+  .works-arrow:hover { background: #fff; }
+  .works-arrow:disabled { opacity: 0; pointer-events: none; }
+  .works-arrow--prev { left: 12px; }
+  .works-arrow--next { right: 12px; }
+}
+@media (min-width: 1100px) { .works-grid .work-card { flex-basis: calc((100% - 60px) / 4); } }
+@media (max-height: 500px) and (orientation: landscape) { .works-grid { gap: 12px; } .works-grid .work-card { flex-basis: calc((100% - 36px) / 4); } }

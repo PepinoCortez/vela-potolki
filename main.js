@@ -281,29 +281,77 @@ $$('dialog.modal').forEach(dlg => {
   }));
 })();
 
-/* ---------- Лайтбокс: фото портфолио крупно (закрытие: клик, крестик, Esc) ---------- */
+/* ---------- Лайтбокс: видео портфолио крупно (закрытие: клик, крестик, Esc; видео при этом останавливается) ---------- */
 (() => {
   const dlg = $('#lightbox');
   if (!dlg) return;
-  const img = $('.lightbox__img', dlg), cap = $('.lightbox__cap', dlg);
+  const img = $('.lightbox__img', dlg), vid = $('.lightbox__video', dlg), cap = $('.lightbox__cap', dlg);
   const open = media => {
-    const src = $('img', media);
-    img.src = src.currentSrc || src.src;
-    img.alt = src.alt;
     const card = media.closest('.work-card');
     cap.textContent = [$('.work-card__title', card), $('.work-card__sub', card)].map(el => el?.textContent).filter(Boolean).join(' · ');
-    dlg.showModal();
+    if (media.dataset.video) {
+      img.hidden = true; img.removeAttribute('src');
+      vid.hidden = false;
+      vid.poster = media.dataset.poster || '';
+      vid.src = media.dataset.video;
+      dlg.showModal();
+      const p = vid.play(); if (p) p.catch(() => {});   // со звуком: запуск по нажатию пользователя разрешён
+    } else {
+      const src = $('img', media);
+      vid.hidden = true;
+      img.hidden = false;
+      img.src = src.currentSrc || src.src;
+      img.alt = src.alt;
+      dlg.showModal();
+    }
     document.body.classList.add('is-locked');
   };
   $$('[data-lightbox]').forEach(media => {
     media.addEventListener('click', () => open(media));
     media.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(media); } });
   });
-  dlg.addEventListener('click', () => dlg.close());   // клик в любом месте (и по крестику) закрывает
+  dlg.addEventListener('click', e => { if (e.target.closest('.lightbox__video')) return; dlg.close(); });   // клик по плееру не закрывает; в любом другом месте (и по крестику) — закрывает
   dlg.addEventListener('close', () => {
     img.src = '';
+    vid.pause();
+    vid.removeAttribute('src');
+    vid.load();
     if (!$$('dialog.modal').some(d => d.open)) document.body.classList.remove('is-locked');
   });
+})();
+
+/* ---------- Видео на странице: грузятся и играют, только пока видны; «уменьшить движение» — только постеры ---------- */
+(() => {
+  const vids = $$('video[data-src]');
+  if (!vids.length) return;
+  if (reduceMotion || !('IntersectionObserver' in window)) return;
+  const seen = new Set();   // сейчас на экране
+  const play = v => { if (!v.getAttribute('src')) v.src = v.dataset.src; const p = v.play(); if (p) p.catch(() => {}); };
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { seen.add(e.target); if (!document.hidden) play(e.target); }
+    else { seen.delete(e.target); e.target.pause(); }
+  }), { rootMargin: '80px 0px', threshold: 0.15 });
+  vids.forEach(v => io.observe(v));
+  document.addEventListener('visibilitychange', () => seen.forEach(v => document.hidden ? v.pause() : play(v)));
+})();
+
+/* ---------- «Наши работы», десктоп: стрелки «‹ ›» у горизонтальной ленты ---------- */
+(() => {
+  const strip = $('.works-strip');
+  if (!strip) return;
+  const grid = $('.works-grid', strip), prev = $('.works-arrow--prev', strip), next = $('.works-arrow--next', strip);
+  const step = () => { const c = grid.children[0], gap = parseFloat(getComputedStyle(grid).columnGap) || 0; return c.getBoundingClientRect().width + gap; };
+  const upd = () => {
+    prev.disabled = grid.scrollLeft <= 2;
+    next.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 2;
+    const media = $('.work-card__media', grid);
+    if (media) strip.style.setProperty('--arrow-top', media.offsetHeight / 2 + 'px');   // стрелки — по центру картинки, а не подписи
+  };
+  prev.addEventListener('click', () => grid.scrollBy({ left: -step(), behavior: reduceMotion ? 'auto' : 'smooth' }));
+  next.addEventListener('click', () => grid.scrollBy({ left: step(), behavior: reduceMotion ? 'auto' : 'smooth' }));
+  grid.addEventListener('scroll', upd, { passive: true });
+  window.addEventListener('resize', upd);
+  upd();
 })();
 
 /* ---------- Решения: список услуг + большое фото справа ----------
