@@ -35,7 +35,6 @@ const PRICES = {
   },
   lightLinesPerMeter: null, // световая линия, ₽ за п.м
   tracksPerMeter: null,     // трек (шинопровод), ₽ за п.м
-  tapePerMeter: 100,        // подсветка лентой (монтаж, без ленты), ₽ за п.м — одинаково для Стандарта и Премиума
 
   tilePerMeter: 500,        // монтаж по плитке / керамограниту, ₽ за п.м периметра
   highCeiling: null,        // высота потолка больше 3 м, надбавка ₽ за м² площади
@@ -452,7 +451,6 @@ const calc = (() => {
       lights: st('lights'),
       lines: st('lines'),
       tracks: st('tracks'),
-      tape: st('tape'),
       corners: st('corners'),
       pipes: st('pipes'),
       curtain: st('curtain'),
@@ -477,8 +475,6 @@ const calc = (() => {
         text: `световые линии ${num(d.lines)}\u00A0п.м` },
       { price: PRICES.tracksPerMeter,  qty: d.tracks,      base: d.tracks,
         text: `треки ${num(d.tracks)}\u00A0п.м` },
-      { price: PRICES.tapePerMeter,    qty: d.tape,        base: d.tape,
-        text: `подсветка лентой ${num(d.tape)}\u00A0п.м` },
       { price: PRICES.extraCorner[d.kind], qty: d.corners, base: d.corners,
         text: `${d.corners}\u00A0доп.\u00A0${plural(d.corners, ['угол', 'угла', 'углов'])}` },
       { price: PRICES.pipeBypass,      qty: d.pipes,       base: d.pipes,

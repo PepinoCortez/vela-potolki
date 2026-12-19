@@ -1712,7 +1712,6 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 /* ===== «Уточнить расчёт», десктоп: «Свет» — 4 колонки, «Конструкция» — 3; названия и счётчики на общих линиях, подсказка под счётчиком ===== */
 @media (min-width: 769px) and (min-height: 501px), (min-width: 961px) {
   .calc .room__steppers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; align-items: start; }
-  .calc .room__steppers--light { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .calc .room__card .field-group:has(.stepper) { width: 100%; max-width: 100%; }
   .calc .field-group__text { display: contents; }
   .calc .room__card .field-group:has(.stepper) .field-group__label { order: 1; margin: 0 0 14px; white-space: nowrap; text-align: center; letter-spacing: .06em; }
@@ -1722,3 +1721,6 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   /* нет подсказки — под счётчиком пустое место той же высоты */
   .calc .room__card .field-group:has(.stepper):not(:has(.field-group__text))::after { content: ''; order: 3; display: block; height: 19.5px; margin-top: 10px; }
 }
+
+/* ===== «Свет»: пояснение под блоком (десктоп и мобильная) ===== */
+.calc .room__card .light-note { margin: 16px 0 0; font-size: 13px; line-height: 1.5; text-align: left; color: var(--muted-dark); }

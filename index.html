@@ -31,7 +31,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-cyrillic.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/img/hero-2560.webp" imagesrcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w, assets/img/hero-3840.webp 3840w" imagesizes="100vw" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=169">
+  <link rel="stylesheet" href="style.css?v=170">
   <script>document.documentElement.classList.add('js')</script>
 
   <script type="application/ld+json">
@@ -641,7 +641,7 @@
           <p class="calc__sub">Свет</p>
           <div class="room__steppers room__steppers--light">
             <div class="field-group">
-              <div class="field-group__text"><span class="field-group__label">Светильники</span><p class="kind-hint">без светильника</p></div>
+              <span class="field-group__label">Светильники</span>
               <div class="stepper" data-f="lights" data-min="0" data-max="60">
                 <button type="button" class="stepper__btn" data-step="-1" aria-label="Меньше"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
                 <input class="stepper__value" type="number" inputmode="numeric" min="0" max="60" step="1" value="0" autocomplete="off" aria-label="Количество светильников">
@@ -657,22 +657,15 @@
               </div>
             </div>
             <div class="field-group">
-              <div class="field-group__text"><span class="field-group__label">Треки, м</span><p class="kind-hint">без светильников</p></div>
+              <span class="field-group__label">Треки, м</span>
               <div class="stepper" data-f="tracks" data-min="0" data-max="200">
                 <button type="button" class="stepper__btn" data-step="-1" aria-label="Меньше"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
                 <input class="stepper__value" type="number" inputmode="numeric" min="0" max="200" step="1" value="0" autocomplete="off" aria-label="Треки, пог. м">
                 <button type="button" class="stepper__btn" data-step="1" aria-label="Больше"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
               </div>
             </div>
-            <div class="field-group">
-              <div class="field-group__text"><span class="field-group__label">Подсветка лентой, м</span><p class="kind-hint">без ленты</p></div>
-              <div class="stepper" data-f="tape" data-min="0" data-max="200">
-                <button type="button" class="stepper__btn" data-step="-1" aria-label="Меньше"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
-                <input class="stepper__value" type="number" inputmode="numeric" min="0" max="200" step="1" value="0" autocomplete="off" aria-label="Подсветка лентой, пог. м">
-                <button type="button" class="stepper__btn" data-step="1" aria-label="Больше"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
-              </div>
-            </div>
           </div>
+          <p class="light-note">Цена за монтаж. Сами светильники подберём вместе на замере</p>
 
           <p class="calc__sub">Конструкция</p>
           <div class="room__steppers">
@@ -802,6 +795,6 @@
   <button class="cookie__btn" type="button">Ок</button>
 </div>
 
-<script src="main.js?v=75" defer></script>
+<script src="main.js?v=76" defer></script>
 </body>
 </html>
