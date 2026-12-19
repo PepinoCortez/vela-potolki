@@ -326,7 +326,8 @@ $$('dialog.modal').forEach(dlg => {
   if (!vids.length) return;
   if (reduceMotion || !('IntersectionObserver' in window)) return;
   const seen = new Set();   // сейчас на экране
-  const play = v => { if (!v.getAttribute('src')) v.src = v.dataset.src; const p = v.play(); if (p) p.catch(() => {}); };
+  const phone = window.matchMedia('(max-width: 768px)');   // на телефоне — лёгкая 720-версия (data-src-mobile), если она есть
+  const play = v => { if (!v.getAttribute('src')) v.src = (phone.matches && v.dataset.srcMobile) || v.dataset.src; const p = v.play(); if (p) p.catch(() => {}); };
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) { seen.add(e.target); if (!document.hidden) play(e.target); }
     else { seen.delete(e.target); e.target.pause(); }
