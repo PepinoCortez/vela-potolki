@@ -46,7 +46,7 @@ const PRICES = {
 const CEILING_KINDS = {
   classic:  { label: 'Классический',         hint: 'Обычный профиль' },
   shadow:   { label: 'Теневой',              hint: 'Потолок отступает от стены тонкой тенью' },
-  floating: { label: 'Парящий', hint: 'Светится по периметру, лента включена' }
+  floating: { label: 'Парящий', hint: 'Подсветка лентой по периметру' }
 };
 const CANVAS_TYPES = {
   matte:  { label: 'Матовое',    hint: 'Как идеально ровная побелка' },
