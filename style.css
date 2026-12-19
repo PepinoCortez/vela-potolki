@@ -1759,3 +1759,12 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 
 /* «Почему VELA», видео: точка фокуса — потолок и свет в форме 4:5 (на телефоне тоже) */
 video.photo--sail { object-position: 50% 40%; }
+
+/* ===== «Наши работы», десктоп от 900px: редакционная сетка — слева большая вертикальная карточка (два ряда), справа 2×2; без ленты и стрелок ===== */
+@media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px) {
+  .works-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 24px 20px; overflow: visible; scroll-snap-type: none; }
+  .works-grid .work-card { flex: none; }
+  .works-grid .work-card--big { grid-column: 1; grid-row: 1 / span 2; }
+  .works-grid .work-card--big .work-card__media { flex: 1; aspect-ratio: auto; min-height: 0; }
+  .works-arrow, .works-arrow:disabled { display: none; }
+}
