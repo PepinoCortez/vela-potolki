@@ -1827,16 +1827,3 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
     mask-image: linear-gradient(90deg, #000 0%, #000 44%, rgba(0, 0, 0, .55) 62%, rgba(0, 0, 0, .18) 82%, rgba(0, 0, 0, .04) 100%);
   }
 }
-
-/* ===== Первый экран: строка «от N ₽ за м² под ключ» (показывается, только если цена задана в PRICES) ===== */
-.hero__from { display: flex; align-items: baseline; gap: .4em; white-space: nowrap; margin: 0 0 32px; padding-left: 14px; border-left: 1px solid var(--caramel); line-height: 1.2; }
-.hero__from[hidden] { display: none; }
-.hero__from-s { font-size: 14px; font-weight: 400; color: var(--sand); }
-.hero__from-n { font-size: 39px; font-weight: 400; color: #F7F2EA; letter-spacing: -.01em; }
-.hero__facts:has(+ .hero__from:not([hidden])) { margin-bottom: 22px !important; }
-@media (max-width: 899px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
-  .hero__from { margin-bottom: 20px; padding-left: 12px; }
-  .hero__from-s { font-size: 12px; }
-  .hero__from-n { font-size: 28px; }
-}
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) { .hero__from { margin-bottom: 12px; } }

@@ -6,10 +6,6 @@
    Сюда уходят заявки. Вставьте адрес из консоли Yandex Cloud (поле «Ссылка для вызова»). */
 const FORM_ENDPOINT = 'https://functions.yandexcloud.net/d4eoslhr7b17fgsm3c7k';
 
-/* ---------- ЦЕНА НА ПЕРВОМ ЭКРАНЕ ----------
-   «от N ₽ за м² под ключ». Число меняется здесь; null — строка не показывается. */
-const HERO_PRICE_PER_M2 = 499;
-
 /* ---------- ЦЕНЫ КАЛЬКУЛЯТОРА ----------
    Все суммы — в рублях. null означает «цена пока неизвестна»: такая позиция
    просто не прибавляется к сумме (никаких пометок на сайте для неё нет).
@@ -72,15 +68,6 @@ const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = n => Math.round(n).toLocaleString('ru-RU');
-
-/* ---------- Первый экран: «от N ₽ за м² под ключ» из HERO_PRICE_PER_M2; если null — строка скрыта ---------- */
-(() => {
-  const row = $('[data-hero-from]');
-  const price = HERO_PRICE_PER_M2;
-  if (!row || !(price > 0)) return;
-  $('[data-hero-from-n]', row).textContent = fmt(price) + '\u00A0₽';
-  row.hidden = false;
-})();
 
 /* ---------- Кольцо фокуса только при управлении с клавиатуры ----------
    Класс is-kbd на <html> включается при Tab/стрелках/пробеле и снимается при клике мышью или касании. */
