@@ -239,43 +239,26 @@ $$('dialog.modal').forEach(dlg => {
   $$('[data-open-zamer]').forEach(btn => btn.addEventListener('click', () => {
     form.classList.remove('is-sent');
     status.textContent = '';
-    details.value = 'withCalc' in btn.dataset ? `Расчёт: ${calc.summary()}` : '';
+    details.value = '';
     modal.open(dlg);
     dlg.focus(); // фокус на само окно, а не на крестик — без кольца фокуса вокруг кнопки
   }));
 })();
 
-/* ---------- Окно заявки из калькулятора ---------- */
+/* ---------- Окно заявки из портфолио («Обсудить ваш проект») ---------- */
 (() => {
   const dlg = $('#request-modal');
   if (!dlg) return;
   const form = $('form', dlg);
   const status = $('.form__status', dlg);
   const details = $('input[name="details"]', dlg);
-  const recap = $('[data-recap]', dlg);
-  const recapText = $('[data-recap-text]', dlg);
-  const recapPrice = $('[data-recap-price]', dlg);
   $$('[data-open-request]').forEach(btn => btn.addEventListener('click', e => {
     e.preventDefault();
     form.classList.remove('is-sent');
     status.textContent = '';
     $$('.is-invalid', form).forEach(el => el.classList.remove('is-invalid'));
-    // «Обсудить ваш проект» (из портфолио): то же окно, но без расчёта калькулятора
-    if (btn.dataset.openRequest === 'plain') {
-      recap.hidden = true;
-      details.value = '';
-      $('input[name="source"]', form).value = 'Портфолио';
-      modal.open(dlg);
-      dlg.focus();
-      return;
-    }
-    $('input[name="source"]', form).value = 'Калькулятор';
-    const c = calc.data();
-    recapText.textContent = `Ваш расчёт: ${c.text}`;
-    recapPrice.hidden = !c.total;
-    recapPrice.textContent = c.total ? `от ${fmt(c.total)} ₽` : '';
-    recap.hidden = false;
-    details.value = `Расчёт: ${c.text}${c.total ? ` — от ${fmt(c.total)} ₽` : ''}`;
+    details.value = '';
+    $('input[name="source"]', form).value = 'Портфолио';
     modal.open(dlg);
     dlg.focus();
   }));
@@ -321,22 +304,6 @@ $$('dialog.modal').forEach(dlg => {
     const ae = document.activeElement;
     if (ae && ae.matches('[data-lightbox]') && !document.documentElement.classList.contains('is-kbd')) ae.blur();
   });
-})();
-
-/* ---------- Видео на странице: грузятся и играют, только пока видны; «уменьшить движение» — только постеры ---------- */
-(() => {
-  const vids = $$('video[data-src]');
-  if (!vids.length) return;
-  if (reduceMotion || !('IntersectionObserver' in window)) return;
-  const seen = new Set();   // сейчас на экране
-  const phone = window.matchMedia('(max-width: 768px)');   // на телефоне — лёгкая 720-версия (data-src-mobile), если она есть
-  const play = v => { if (!v.getAttribute('src')) v.src = (phone.matches && v.dataset.srcMobile) || v.dataset.src; const p = v.play(); if (p) p.catch(() => {}); };
-  const io = new IntersectionObserver(entries => entries.forEach(e => {
-    if (e.isIntersecting) { seen.add(e.target); if (!document.hidden) play(e.target); }
-    else { seen.delete(e.target); e.target.pause(); }
-  }), { rootMargin: '80px 0px', threshold: 0.15 });
-  vids.forEach(v => io.observe(v));
-  document.addEventListener('visibilitychange', () => seen.forEach(v => document.hidden ? v.pause() : play(v)));
 })();
 
 /* ---------- «Почему VELA»: фото + «▶»; по нажатию поверх фото появляется видео со звуком, по окончании возвращается фото ---------- */
@@ -464,47 +431,6 @@ $$('dialog.modal').forEach(dlg => {
   activate(0);
 })();
 
-/* ---------- 4. Окно решения ---------- */
-(() => {
-  const dlg = $('#solution-modal');
-  const main = $('.solution__main', dlg);
-  const thumbs = $('.solution__thumbs', dlg);
-
-  const show = (src, alt) => {
-    main.style.opacity = 0;
-    setTimeout(() => { main.src = src; main.alt = alt; main.style.opacity = 1; }, reduceMotion ? 0 : 200);
-    $$('button', thumbs).forEach(b => b.setAttribute('aria-current', String(b.dataset.src === src)));
-  };
-
-  $$('.card[data-solution]').forEach(card => {
-    $('.card__btn', card).addEventListener('click', () => {
-      const title = card.dataset.solution;
-      const photos = card.dataset.photos.split(',').map(s => s.trim()).filter(Boolean);
-
-      $('.solution__title', dlg).textContent = title;
-      $('.solution__text', dlg).textContent = card.dataset.text;
-      $('.solution__price', dlg).textContent = card.dataset.price;
-      dlg.dataset.solution = title;
-
-      main.src = photos[0];
-      main.alt = title;
-      main.style.opacity = 1;
-      thumbs.innerHTML = '';
-      photos.forEach((src, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.dataset.src = src;
-        b.setAttribute('aria-label', `Фото ${i + 1}`);
-        b.setAttribute('aria-current', String(i === 0));
-        b.innerHTML = `<img src="${src}" alt="" loading="lazy">`;
-        b.addEventListener('click', () => show(src, `${title}, фото ${i + 1}`));
-        thumbs.appendChild(b);
-      });
-      modal.open(dlg);
-    });
-  });
-})();
-
 /* ---------- 6. Калькулятор: вид потолка и класс ---------- */
 const calc = (() => {
   const roomsBox = $('#calc-rooms');
@@ -525,7 +451,6 @@ const calc = (() => {
     };
     totalRaf = requestAnimationFrame(step);
   };
-  const summaryEl = $('#calc-summary');
   const bdBox = $('[data-breakdown]'), bdList = $('.calc__bd-list', bdBox), bdMore = $('.calc__more', bdBox);
   bdMore.addEventListener('click', () => {   // на телефоне разбивка свёрнута под ссылкой
     const open = !bdBox.classList.contains('is-open');
@@ -621,14 +546,12 @@ const calc = (() => {
       return { name: it.name, qty, tail: ' — уточним на замере', text: `${it.name}${qty ? ' · ' + qty : ''} — уточним на замере` };
     });
 
-  // Сводка: только то, что выбрал пользователь. base — площадь · вид · класс · полотно; extra — выбранные допы
-  const describeParts = d => {
-    const base = [`${num(d.area)}\u00A0м²`, CEILING_KINDS[d.kind].label, CEILING_CLASSES[d.cls].label, CANVAS_TYPES[d.canvas].label];
-    const extra = [];
-    items(d).forEach(it => { if (it.text && it.qty) extra.push(it.text); });
-    return { base, extra };
+  // Сводка выбранного (идёт в текст заявки)
+  const describe = d => {
+    const parts = [`${num(d.area)}\u00A0м²`, CEILING_KINDS[d.kind].label, CEILING_CLASSES[d.cls].label, CANVAS_TYPES[d.canvas].label];
+    items(d).forEach(it => { if (it.text && it.qty) parts.push(it.text); });
+    return parts.join(' · ');
   };
-  const describe = d => { const p = describeParts(d); return [...p.base, ...p.extra].join(' · '); };
 
   // подсказка под переключателем — только для выбранного вида; при смене плавно меняется
   // плавная смена текста подсказки: text() считается в момент подстановки
@@ -675,15 +598,6 @@ const calc = (() => {
     // примерная цена «от … ₽» — сумма известных цен (пока цены не заданы, это «от 0 ₽»)
     total = Math.ceil(priceRoom(d) / 100) * 100;     // округление вверх до 100 ₽
     showTotal(total);
-
-    // в карточке цены: основа всегда; допы (они есть в разбивке) — отдельным фрагментом, который на десктопе скрыт стилями
-    const sp = describeParts(d);
-    const baseEl = document.createElement('span'); baseEl.textContent = sp.base.join(' · ');
-    summaryEl.replaceChildren(baseEl);
-    if (sp.extra.length) {
-      const extraEl = document.createElement('span'); extraEl.className = 'calc__sum-extra'; extraEl.textContent = ' · ' + sp.extra.join(' · ');
-      summaryEl.append(extraEl);
-    }
 
     const rows = breakdown(d);
     bdBox.hidden = !rows.length;
@@ -796,16 +710,6 @@ const calc = (() => {
   addRoom();
 
   return {
-    // текст для заявки: то же, что в сводке под ценой
-    // все параметры расчёта для окна заявки: сводка, цена (0 — цена ещё не задана) и значения полей
-    data() {
-      const d = readRoom(rooms()[0]);
-      return {
-        d, total: total || 0,
-        text: describe(d).split(' ').join(' '),
-        labels: { kind: CEILING_KINDS[d.kind].label, cls: CEILING_CLASSES[d.cls].label, canvas: CANVAS_TYPES[d.canvas].label }
-      };
-    },
     breakdown() {
       return breakdown(readRoom(rooms()[0])).map(r => r.text.replace(/\u00A0/g, ' '));
     },
@@ -814,29 +718,6 @@ const calc = (() => {
       return `${describe(readRoom(rooms()[0]))} — от ${fmt(total || 0)} ₽`.replace(/\u00A0/g, ' ');
     }
   };
-})();
-
-/* ---------- Окно сметы: из калькулятора и из карточек решений ---------- */
-(() => {
-  const dlg = $('#estimate-modal');
-  const summary = $('[data-estimate-summary]', dlg);
-  const details = $('input[name="details"]', dlg);
-  const solutionDlg = $('#solution-modal');
-
-  $$('[data-open-estimate]').forEach(btn => btn.addEventListener('click', () => {
-    let text;
-    if (btn.closest('#solution-modal')) {
-      text = `Решение: ${solutionDlg.dataset.solution}`;
-      modal.close(solutionDlg);
-    } else {
-      text = `Расчёт: ${calc.summary()}`;
-    }
-    summary.textContent = text;
-    details.value = text;
-    const form = $('form', dlg);
-    form.classList.remove('is-sent');
-    modal.open(dlg);
-  }));
 })();
 
 /* ---------- 9. Аккордеон ---------- */
@@ -1118,7 +999,6 @@ $$('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 /* ---------- Нижняя панель на телефоне: появляется, когда первый экран прокручен ---------- */
 (() => {
   const hero = $('.hero');
-  const mq = window.matchMedia('(max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px)');
   if (!hero) return;
   if (!('IntersectionObserver' in window)) { document.body.classList.add('bar-on'); return; }
   // панель показываем, когда на экране осталось меньше половины hero

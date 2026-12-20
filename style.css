@@ -273,7 +273,6 @@ body.is-locked { overflow: hidden; }
 @media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px){ .hero__bg img { object-position: 18% 0%; transform-origin: 18% 0%; } }
 @keyframes breathe { from { transform: scale(1); } to { transform: scale(1.04); } }
 
-
 .hero__title {
   font-weight: 300;
   font-size: clamp(38px, min(8.5vw, 13svh), 124px);  /* на невысоких экранах чуть меньше */
@@ -305,11 +304,6 @@ body.is-locked { overflow: hidden; }
 .section--light { background: var(--sail); }
 .section--dark { background: var(--latte); color: var(--cocoa); }
 
-.sail-curve { color: var(--line-light); background: var(--sail); line-height: 0; }
-.sail-curve svg { width: 100%; height: 60px; }
-@media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px){ .sail-curve svg { height: 110px; } }
-.sail-curve + .section { padding-top: calc(var(--section) * .6); }
-.section:has(+ .sail-curve) { padding-bottom: calc(var(--section) * .6); }
 
 /* ---------- Фото ---------- */
 .photo { width: 100%; border-radius: var(--radius); object-fit: cover; }
@@ -348,30 +342,9 @@ body.is-locked { overflow: hidden; }
 @media (min-width: 1200px) { .why__grid { gap: 120px; } }
 
 /* ---------- 4. Решения ---------- */
-.cards {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 82%;
-  gap: 16px;
-  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-  margin-inline: calc(var(--gutter) * -1); padding: 8px var(--gutter) 16px;
-  scroll-padding-inline: var(--gutter);
-  scrollbar-width: none;
-}
-.cards::-webkit-scrollbar { display: none; }
-@media (min-width: 640px) and (min-height: 501px), (min-width: 640px) and (orientation: portrait), (min-width: 961px){ .cards { grid-auto-columns: 46%; } }
-@media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px){
-  .cards { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); grid-auto-columns: auto; gap: 48px 32px; overflow: visible; margin: 0; padding: 0; }
-}
+
 .card { position: relative; scroll-snap-align: start; transition: transform .7s var(--ease); }
 .card:hover, .card:focus-within { transform: translateY(-5px); }
-.card__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); margin-bottom: 24px; }
-.card__body { display: flex; flex-direction: column; }
-.card__title { font-weight: 400; font-size: 20px; line-height: 1.3; margin-bottom: 6px; }
-.card__btn { text-align: left; }
-.card__btn::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
-.card__btn:focus-visible { outline: none; }
-.card__btn:focus-visible::after { outline: 1px solid var(--accent); outline-offset: 6px; }
-.card__desc { font-size: 15px; color: var(--grey); line-height: 1.5; margin-bottom: 14px; }
-.card__price { font-size: 15px; font-weight: 500; color: var(--accent); }
 
 /* ---------- 6. Калькулятор ---------- */
 .calc__grid {
@@ -404,8 +377,7 @@ body.is-locked { overflow: hidden; }
   display: block; font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase;
   color: var(--muted-dark); margin-bottom: 18px;
 }
-.field-group__head { display: flex; justify-content: space-between; align-items: baseline; }
-.field-group__value { font-weight: 200; font-size: 40px; line-height: 1; }
+
 /* поле площади: заметное поле ввода под подписью, «м²» внутри справа */
 .area-field {
   display: flex; align-items: center; gap: 8px;
@@ -457,10 +429,6 @@ body.is-locked { overflow: hidden; }
 .chip input:checked + span { background: var(--sail); color: var(--night); border-color: var(--sail); }
 .chip input:focus-visible + span { outline: 1px solid var(--sand); outline-offset: 3px; }
 /* опции: «+» у невыбранной, галочка у выбранной */
-.chip--check .chip__ico { width: 16px; height: 16px; }
-.chip--check .chip__ico--check { display: none; }
-.chip--check input:checked + span .chip__ico--plus { display: none; }
-.chip--check input:checked + span .chip__ico--check { display: block; }
 
 .stepper { display: inline-flex; align-items: center; gap: 4px; }
 .stepper__btn {
@@ -589,8 +557,6 @@ input.stepper__value:focus { box-shadow: inset 0 -1px 0 var(--accent); }
 .switch input:focus-visible + .switch__track { outline: 1px solid var(--sand); outline-offset: 3px; }
 
 /* что учтено — мелко под ценой */
-.calc__summary { margin: -16px 0 28px; font-size: 13px; line-height: 1.6; color: var(--muted-dark); }
-.calc__summary:empty { display: none; }
 
 /* ---------- 7. Наши работы ---------- */
 .works__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: var(--gap-head); }
@@ -623,17 +589,6 @@ input.stepper__value:focus { box-shadow: inset 0 -1px 0 var(--accent); }
 .review__text { font-size: 16px; line-height: 1.7; color: var(--grey); margin-bottom: 24px; flex: 1; }
 .review__meta { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
 .review__meta span:last-child { color: var(--grey); }
-
-.badges { display: flex; flex-wrap: wrap; gap: 12px; }
-.badge {
-  display: inline-flex; align-items: center; gap: 16px;
-  padding: 12px 28px 12px 12px; border-radius: 999px; border: 1px solid var(--line-light);
-  transition: border-color .4s var(--ease), transform .7s var(--ease);
-}
-.badge:hover { border-color: var(--night); transform: translateY(-3px); }
-.badge__rating { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--night); color: var(--sail); font-weight: 300; font-size: 17px; }
-.badge__text { display: flex; flex-direction: column; font-size: 14px; line-height: 1.4; }
-.badge__stars { color: var(--accent); font-size: 11px; letter-spacing: .2em; }
 
 /* ---------- 9. Вопросы ---------- */
 /* отзывы — отдельная полоса чуть темнее основного фона, на всю ширину экрана */
@@ -672,18 +627,12 @@ input.stepper__value:focus { box-shadow: inset 0 -1px 0 var(--accent); }
 @media (max-width: 899px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) { .final__bg::after { background: linear-gradient(180deg, rgba(237,227,214,.6) 0%, rgba(237,227,214,.88) 35%, rgba(237,227,214,.95) 100%); } }
 .final__grid { display: grid; gap: 48px; }
 @media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px){ .final__grid { grid-template-columns: 1fr minmax(380px, 460px); gap: 80px; align-items: center; } }
-.final__note { color: var(--muted-dark); }
+
 .final .h2 { max-width: none; }
 
 /* Поля форм */
 .form { display: grid; gap: 20px; }
-.form--dark {
-  padding: 32px 24px; border-radius: var(--radius-lg);
-  border: 1px solid var(--line-dark);
-  background: rgba(255, 255, 255, .55);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-}
-@media (min-width: 640px) and (min-height: 501px), (min-width: 640px) and (orientation: portrait), (min-width: 961px){ .form--dark { padding: 44px 40px; } }
+
 .input { display: block; position: relative; }
 .input__label { display: block; font-size: var(--fs-label); font-weight: 500; letter-spacing: var(--ls-label); text-transform: uppercase; line-height: 1.4; color: var(--c-label); margin-bottom: var(--gap-label); }
 .input input {
@@ -695,15 +644,12 @@ input.stepper__value:focus { box-shadow: inset 0 -1px 0 var(--accent); }
 .input input::placeholder { color: var(--grey); opacity: .6; }
 .input input:focus { border-bottom-color: var(--accent); }
 .input.is-invalid input { border-bottom-color: var(--accent); border-bottom-width: 2px; }
-.form--dark .input__label, .form--dark .contact-way legend { color: var(--muted-dark); }
-.form--dark .input input { border-bottom-color: var(--line-dark); color: var(--sail); }
-.form--dark .input input::placeholder { color: var(--muted-dark); }
-.form--dark .input input:focus, .form--dark .input.is-invalid input { border-bottom-color: var(--sand); }
+
 .contact-way legend { padding: 0; font-size: var(--fs-label); font-weight: 500; letter-spacing: var(--ls-label); text-transform: uppercase; line-height: 1.4; color: var(--c-label); margin-bottom: var(--gap-label); }
 .form .btn { margin-top: 8px; }
 
 .consent { display: flex; gap: 12px; align-items: flex-start; font-size: var(--fs-hint); line-height: 1.5; color: var(--grey); cursor: pointer; }
-.form--dark .consent { color: var(--muted-dark); }
+
 .consent a { border-bottom: 1px solid currentColor; }
 .consent input { position: absolute; opacity: 0; pointer-events: none; }
 .consent__box {
@@ -715,7 +661,7 @@ input.stepper__value:focus { box-shadow: inset 0 -1px 0 var(--accent); }
 .consent input:checked + .consent__box svg { opacity: 1; }
 .consent input:focus-visible + .consent__box { outline: 1px solid var(--accent); outline-offset: 3px; }
 .consent.is-invalid .consent__box { border-color: var(--accent); border-width: 2px; }
-.form--dark .consent.is-invalid .consent__box { border-color: var(--sand); }
+
 .form__status { font-size: 14px; min-height: 0; }
 .form__status:empty { display: none; }
 .form.is-sent > :not(.form__status) { display: none; }
@@ -730,7 +676,7 @@ input.stepper__value:focus { box-shadow: inset 0 -1px 0 var(--accent); }
 .footer__grid { display: grid; gap: 40px; padding-bottom: 56px; border-bottom: 1px solid var(--line-dark); }
 @media (min-width: 640px) and (min-height: 501px), (min-width: 640px) and (orientation: portrait), (min-width: 961px){ .footer__grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1024px) { .footer__grid { grid-template-columns: 1.4fr 1fr 1fr .8fr; } }
-.footer__slogan { margin-top: 24px; color: var(--muted-dark); font-weight: 300; font-size: 18px; max-width: 260px; line-height: 1.5; }
+
 .footer__col { display: flex; flex-direction: column; gap: 6px; color: var(--muted-dark); }
 .footer__col a { transition: color .4s var(--ease); }
 .footer__col a:hover { color: var(--sail); }
@@ -761,8 +707,6 @@ input.stepper__value:focus { box-shadow: inset 0 -1px 0 var(--accent); }
 .modal--form { width: min(100% - 24px - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)), 520px); padding: 48px 24px 32px; }
 @media (min-width: 640px) and (min-height: 501px), (min-width: 640px) and (orientation: portrait), (min-width: 961px){ .modal--form { padding: 56px 48px 44px; } }
 .modal__title { font-weight: 300; font-size: 32px; line-height: 1.2; margin-bottom: 12px; }
-.modal__summary { font-size: 14px; color: var(--grey); margin-bottom: 16px; line-height: 1.6; }
-.modal__summary:empty { display: none; }
 
 /* Окно «Бесплатный замер» — светлый латте-фон, поля формы лежат прямо на нём, без карточки.
    Компактная вёрстка: целиком помещается на экране ноутбука 1440×900 без прокрутки. */
@@ -810,20 +754,6 @@ input.stepper__value:focus { box-shadow: inset 0 -1px 0 var(--accent); }
 /* Панель с формой в финальной секции — та же «карточка», что и окно заявки */
 .lead-panel { background: var(--latte); color: var(--cocoa); border: 1px solid var(--line-light); border-radius: var(--radius-lg); padding: 28px 24px 24px; box-shadow: 0 24px 60px -24px rgba(59, 48, 41, .35); }
 @media (min-width: 640px) and (min-height: 501px), (min-width: 640px) and (orientation: portrait), (min-width: 961px){ .lead-panel { padding: 32px 36px 28px; } }
-
-.solution { display: grid; }
-@media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px){ .solution { grid-template-columns: 1.3fr 1fr; } }
-.solution__gallery { padding: 12px; }
-.solution__main { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); transition: opacity .5s var(--ease); }
-.solution__thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-.solution__thumbs button { border-radius: 14px; overflow: hidden; opacity: .55; transition: opacity .4s var(--ease); }
-.solution__thumbs button[aria-current="true"], .solution__thumbs button:hover { opacity: 1; }
-.solution__thumbs img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
-.solution__info { padding: 24px 24px 32px; display: flex; flex-direction: column; align-items: flex-start; }
-@media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px){ .solution__info { padding: 64px 48px 48px 24px; justify-content: center; } }
-.solution__title { font-weight: 300; font-size: 30px; line-height: 1.2; margin-bottom: 16px; }
-.solution__text { color: var(--grey); font-size: 16px; margin-bottom: 20px; }
-.solution__price { color: var(--accent); font-weight: 500; margin-bottom: 28px; }
 
 /* ---------- Мессенджер (десктоп) ---------- */
 .messenger { position: fixed; right: max(32px, env(safe-area-inset-right)); bottom: 32px; z-index: 40; display: none; flex-direction: column; align-items: flex-end; gap: 12px; transition: bottom .6s var(--ease); }
@@ -904,8 +834,8 @@ input.stepper__value:focus { box-shadow: inset 0 -1px 0 var(--accent); }
 /* ---------- Появление при прокрутке ---------- */
 .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity 1s var(--ease), transform 1.1s var(--ease); }
 .js .reveal.is-visible { opacity: 1; transform: none; }
-.cards .reveal:nth-child(3n+2), .steps .reveal:nth-child(2), .reviews .reveal:nth-child(2) { transition-delay: .12s; }
-.cards .reveal:nth-child(3n), .steps .reveal:nth-child(3), .reviews .reveal:nth-child(3) { transition-delay: .24s; }
+ .steps .reveal:nth-child(2), .reviews .reveal:nth-child(2) { transition-delay: .12s; }
+ .steps .reveal:nth-child(3), .reviews .reveal:nth-child(3) { transition-delay: .24s; }
 .steps .reveal:nth-child(4) { transition-delay: .36s; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -981,7 +911,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 
 /* карточка с ценой */
 .calc .calc__result-label { font-size: 14px; margin-bottom: 20px; }
-.calc .calc__summary { font-size: 15px; line-height: 1.6; margin: -12px 0 32px; }
+
 .calc .calc__disclaimer { font-size: 13px; padding-top: 28px; margin-bottom: 32px; }
 .calc .calc__result .btn { font-size: 17px; height: 60px; }
 
@@ -1050,7 +980,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 /* подвал компактнее по высоте */
 .footer { padding-top: 40px; }
 .footer__grid { gap: 28px; padding-bottom: 28px; }
-.footer__slogan { margin-top: 14px; }
+
 .footer__label { margin-bottom: 8px; }
 .footer__social { margin-top: 8px; }
 .footer__bottom { padding-top: 20px; gap: 8px; }
@@ -1060,13 +990,10 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 :root { --slide-gap: 56px; }
 @media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px){ :root { --slide-gap: 72px; } }
 .section, .calc, .works, .process, .faq, .reviews-section, .final,
-.calc + .works, .process + .reviews-section, .section:has(+ .calc), .sail-curve + .section, .section:has(+ .sail-curve) {
+.calc + .works, .process + .reviews-section, .section:has(+ .calc) {
   padding-top: var(--slide-gap) !important; padding-bottom: var(--slide-gap) !important;
 }
-/* волна между «Почему VELA» и «Решениями» занимает ровно то же расстояние, что два отступа */
-.sail-curve svg { height: calc(var(--slide-gap) * 2) !important; }
-.section:has(+ .sail-curve) { padding-bottom: 0 !important; }
-.sail-curve + .section { padding-top: 0 !important; }
+
 
 /* «Как мы работаем» — тёмная секция, чтобы не сливаться с «Нашими работами» */
 .process { background: var(--night); color: var(--sail); }
@@ -1080,11 +1007,8 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 .process .step__text { color: var(--muted-dark); }
 
 /* ===== Окно заявки из калькулятора ===== */
-.recap { margin: 0 0 18px; padding: 12px 16px; background: var(--night); border: 1px solid var(--line-dark); border-radius: 16px; }
-.recap[hidden], .recap__price[hidden] { display: none; }
-.recap__text { font-size: 13px; line-height: 1.5; color: var(--muted-dark); }
-.recap__price { margin-top: 4px; font-size: 15px; font-weight: 500; color: var(--cocoa); }
-.modal--zamer:has(.form.is-sent) .recap { display: none; }   /* после отправки плашка не нужна */
+
+   /* после отправки плашка не нужна */
 /* способ связи: текст 15px, высота кнопок 48px */
 .form--request .chip > span { height: 48px; font-size: 15px; }
 /* телефон введён не полностью: мягкий красный и подсказка под полем */
@@ -1156,32 +1080,22 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 .works-grid { display: grid; grid-template-columns: 1fr; gap: 40px; }
 .work-card { display: flex; flex-direction: column; }
 .work-card__media { position: relative; overflow: hidden; border-radius: var(--radius); aspect-ratio: 3 / 2; background: var(--line-light); }
-.work-photo {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top;
-  filter: var(--work-filter); transform: scale(1);
-  transition: filter .6s var(--ease), transform .6s var(--ease);
-}
-@media (hover: hover) and (pointer: fine) {
-  .work-card:hover .work-photo { filter: none; transform: scale(var(--work-hover-scale)); }
-}
+
 .work-card__body { padding-top: 18px; }
 .work-card__title { font-size: 16px; font-weight: 400; line-height: 1.45; color: var(--night); }
-.work-card__quote { margin-top: 6px; font-size: 15px; line-height: 1.5; font-style: italic; color: var(--grey); opacity: .85; }
+
 .works__cta { display: inline-block; margin-top: 40px; font-size: 16px; color: var(--accent); transition: color .4s var(--ease); }
 .works__cta:hover { color: var(--caramel-dark); }
 @media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px){
   .works-grid { grid-template-columns: 3fr 2fr; gap: 32px 24px; }
-  .work-card--big { grid-row: 1 / span 2; }
+  
   /* большая карточка тянется на высоту двух правых вместе */
-  .work-card--big .work-card__media { flex: 1; aspect-ratio: auto; min-height: 0; }
+  
 }
 
 /* ===== Наши работы: ТОЧКИ ФОКУСА фото (object-position) — правьте кадрирование здесь =====
    Формат: «по горизонтали  по вертикали»; 0% — верх/левый край, 100% — низ/правый край.
    По умолчанию «center top»: в кадре в первую очередь потолок. */
-.work-photo--1 { object-position: 50% 0%; }
-.work-photo--2 { object-position: 50% 0%; }
-.work-photo--3 { object-position: 50% 0%; }
 
 /* ===== «Отзывы» и «Частые вопросы»: разные фоны, дуга между ними, одинаковые отступы ===== */
 .section.reviews-section, .section.faq { padding-top: 80px !important; padding-bottom: 80px !important; }
@@ -1235,14 +1149,12 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 
 /* ===== Наши работы: вертикальные кадры показываем целиком, без узких «полосок» ===== */
 .works-grid { grid-template-columns: 1fr; gap: 28px; }
-.work-card__media, .work-card--big .work-card__media { aspect-ratio: 4 / 5; flex: none; }
+.work-card__media{ aspect-ratio: 4 / 5; flex: none; }
 @media (min-width: 600px) and (min-height: 501px), (min-width: 600px) and (orientation: portrait), (min-width: 961px){ .works-grid { grid-template-columns: repeat(2, 1fr); gap: 28px 20px; } }
 @media (min-width: 1100px) { .works-grid { grid-template-columns: repeat(4, 1fr); gap: 24px 20px; } }
-.work-photo--1, .work-photo--2, .work-photo--3, .work-photo--4 { object-position: 50% 30%; }
 
 /* «Наши работы»: кадр сдвинут вверх, чтобы акцент был на потолке (квадратные карточки, фокус — верх фото) */
-.work-card__media, .work-card--big .work-card__media { aspect-ratio: 1 / 1; }
-.work-photo--1, .work-photo--2, .work-photo--3, .work-photo--4 { object-position: 50% 0%; transform-origin: 50% 0%; }
+.work-card__media{ aspect-ratio: 1 / 1; }
 
 /* «Наши работы»: кнопка «Обсудить ваш проект» в стиле основной кнопки */
 .works__cta.btn { color: var(--on-accent); margin-top: 28px; }
@@ -1302,7 +1214,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .calc .calc__result { margin-top: 8px; padding: 16px 18px; }
   .calc .calc__result-label { font-size: 11px; margin-bottom: 6px; }
   .calc .calc__total { font-size: 34px; margin-bottom: 6px; }
-  .calc .calc__summary { font-size: 12px; line-height: 1.4; margin: 0 0 10px; }
+  
   .calc .calc__disclaimer { font-size: 11px; line-height: 1.4; padding-top: 10px; margin-bottom: 12px; }
   .calc .calc__result .btn { font-size: 16px; height: 48px; }
 }
@@ -1403,7 +1315,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 .sheet__icon svg { display: block; width: 100%; height: 100%; }
 .sheet__text { display: grid; gap: 2px; }
 .sheet__name { font-size: 18px; font-weight: 500; line-height: 1.2; }
-.sheet__sub { font-size: 13px; color: var(--taupe); }
+
 @media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px){ .sheet { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .sheet__panel, .sheet::backdrop { transition: none; } }
 
@@ -1452,13 +1364,13 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .calc .calc__result { margin-top: 32px; background: #3B3029; border-color: #3B3029; color: #F7F2EA; }
   .calc .calc__result-label { color: #D9C3A5; }
   .calc .calc__total { font-size: clamp(32px, 10.4vw, 46px); }
-  .calc .calc__summary { color: rgba(247, 242, 234, .7); }
+  
   .calc .calc__disclaimer { color: rgba(247, 242, 234, .6); border-top-color: rgba(247, 242, 234, .18); }
 }
 
 /* ===== Калькулятор: подсказка под площадью (все экраны) ===== */
 .area-hint { margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted-dark); }
-.txt-mob { display: none; }
+
 /* ===== privacy.html: «×» в шапке (как крестик окна заявки) ===== */
 .page-close {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
@@ -1579,7 +1491,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 
   /* «Работы» и «Отзывы»: колонки вместо длинной ленты */
   .works-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .work-card__media, .work-card--big .work-card__media { aspect-ratio: 3 / 4; }
+  .work-card__media{ aspect-ratio: 3 / 4; }
   .reviews { display: flex; gap: 12px; margin-bottom: 20px; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scrollbar-width: none; }
   .reviews::-webkit-scrollbar { display: none; }
   .reviews > * { flex: 0 0 min(62%, 400px); scroll-snap-align: start; }
@@ -1691,14 +1603,8 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 .mobile-bar--light { background: rgba(247, 242, 234, .92); border-top-color: var(--line-light); color: var(--cocoa); }
 
 /* ===== «Светильники»: мелкая подпись под названием (стиль подсказок калькулятора) ===== */
-.calc .field-group__text { display: flex; flex-direction: column; align-items: center; max-width: 100%; margin-bottom: 14px; text-align: center; }
-.calc .field-group__text .field-group__label { margin-bottom: 0; }
-.calc .field-group__text .kind-hint { min-height: 0; margin-top: 6px; text-align: center; text-wrap: balance; }
+
 .calc .room__steppers { align-items: end; }
-@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
-  .calc .room__card .field-group__text { flex: 1; min-width: 0; align-items: flex-start; margin-bottom: 0; text-align: left; }
-  .calc .field-group__text .kind-hint { text-align: left; margin-top: 2px; }
-}
 
 /* ===== «Карниз»: компактный переключатель «Однорядный / Двухрядный» под счётчиком ===== */
 .calc .room__card [data-curtain-rows][hidden] { display: none !important; }
@@ -1714,10 +1620,10 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 @media (min-width: 769px) and (min-height: 501px), (min-width: 961px) {
   .calc .room__steppers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; align-items: start; }
   .calc .room__card .field-group:has(.stepper) { width: 100%; max-width: 100%; }
-  .calc .field-group__text { display: contents; }
+  
   .calc .room__card .field-group:has(.stepper) .field-group__label { order: 1; margin: 0 0 14px; white-space: nowrap; text-align: center; letter-spacing: .06em; }
   .calc .room__card .field-group:has(.stepper) .stepper { order: 2; }
-  .calc .room__card .field-group__text .kind-hint { order: 3; margin: 10px 0 0; font-size: 13px; line-height: 1.5; white-space: nowrap; text-align: center; min-height: 0; }
+  
   .calc .room__card [data-curtain-rows] { order: 4; }   /* «Однорядный / Двухрядный» — под местом подсказки */
   /* нет подсказки — под счётчиком пустое место той же высоты */
   .calc .room__card .field-group:has(.stepper):not(:has(.field-group__text))::after { content: ''; order: 3; display: block; height: 19.5px; margin-top: 10px; }
@@ -1784,7 +1690,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 @media (prefers-reduced-motion: reduce) { .why-video__stage, .why-video__play, .why-video__sound { transition: none; } }
 
 /* ===== «Наши работы»: карточки 4:5; десктоп от 900px — лента, в окне 3 карточки, стрелки «‹ ›» по краям; телефон — свайп-карусель ===== */
-.work-card__media, .work-card--big .work-card__media { aspect-ratio: 4 / 5; flex: none; }
+.work-card__media{ aspect-ratio: 4 / 5; flex: none; }
 @media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px) {
   .works-grid .work-card { flex: 0 0 calc((100% - 40px) / 3); }
 }
@@ -1900,7 +1806,7 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
 
 /* ===== Калькулятор, только десктоп (от 900px): сводка, карниз, отступы, верх карточки цены, пояснение внизу ===== */
 @media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px) {
-  .calc .calc__sum-extra { display: none; }                         /* допы уже есть в разбивке */
+                           /* допы уже есть в разбивке */
   .calc .calc__result { margin-top: 0; display: flex; flex-direction: column; }   /* верх правой карточки — на уровне верха левой колонки */
   .calc .calc__disclaimer { order: 99; margin: 20px 0 0; padding-top: 16px; font-size: 11px; line-height: 1.5; }   /* в самом низу, под согласием */
   .calc .room__card .field-group:has(.stepper):not(:has(.field-group__text))::after { display: none; }   /* пустая строка под счётчиками */
@@ -1912,4 +1818,4 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
   left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; padding: 4px 12px; border-radius: 999px;
   background: rgba(59, 48, 41, .5); text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
 }
-.calc__summary { display: none; }
+
