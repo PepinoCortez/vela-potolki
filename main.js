@@ -876,7 +876,7 @@ $$('.acc').forEach(item => {
       try { json = await res.json(); } catch (_) {}
       if (!res.ok || !json || !json.ok) { const err = new Error((json && json.error) || res.status); err.userMessage = json && json.error; throw err; }
       box.classList.add('is-sent');
-      status.textContent = 'Спасибо! Перезвоним в течение 15 минут';
+      status.textContent = 'Готово! Мастер перезвонит и уточнит детали';
     } catch (err) {
       status.textContent = (err.userMessage ? err.userMessage + ' ' : 'Не удалось отправить заявку. ') + 'Позвоните нам: +7 (915) 038-48-58';
     } finally {
