@@ -1811,3 +1811,14 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .work-card__play svg { width: 26px; height: 26px; }
   .work-card__media:hover .work-card__play, .work-card__media:focus-visible .work-card__play { background: rgba(59, 48, 41, .75); transform: scale(1.1); }
 }
+
+/* ===== «Наши работы», десктоп: компактнее — 4 карточки + 15% пятой, ▶ 56px ===== */
+@media (min-width: 769px), (max-height: 500px) and (orientation: landscape) {
+  .works-grid .work-card { flex: 0 0 calc((100% - 80px) / 4.15); }
+  .work-card__play { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  .work-card__play svg { width: 21px; height: 21px; margin-left: 2px; }
+  section.works#works { --slide-gap: 56px; }   /* отступы секции задаёт --slide-gap с !important */
+  .works__head { margin-bottom: 28px; }
+  .work-card__body { padding-top: 14px; }
+  .works__cta, .works__cta.btn { margin-top: 24px; }
+}
