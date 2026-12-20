@@ -1866,3 +1866,34 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
 
 /* Калькулятор: поле «Площадь» — светлый фон, как у карточек «Уточнить расчёт» и с ценой */
 .calc .area-field { background: rgba(255, 255, 255, .5); }
+
+/* ===== Калькулятор: разбивка расчёта и заявка прямо в карточке «Стоимость под ключ» ===== */
+.calc__breakdown { margin: -12px 0 28px; }
+.calc__breakdown[hidden] { display: none; }
+.calc__more { display: none; }
+.calc__bd-list { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 1.5; color: var(--muted-dark); }
+.calc__bd-list li { padding: 8px 0; border-top: 1px solid var(--line-dark); }
+.calc__bd-sum { white-space: nowrap; }
+.calc__lead { display: grid; gap: 16px; }
+.calc__lead .input input { height: 48px; color: inherit; border-bottom-color: var(--line-dark); }
+.calc__lead .btn { margin-top: 4px; }
+.calc__lead .consent { font-size: 12px; line-height: 1.45; color: var(--muted-dark); }
+.calc__lead.is-sent > :not(.form__status) { display: none; }
+.calc__lead.is-sent .form__status { font-size: 18px; font-weight: 300; line-height: 1.6; padding: 8px 0; }
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .calc__breakdown { margin: 0 0 10px; }
+  .calc__more {
+    display: inline-block; padding: 0; background: none; border: 0; font: inherit; font-size: 13px; color: #D9C3A5;
+    border-bottom: 1px solid currentColor; cursor: pointer;
+  }
+  .calc__bd-list { display: none; margin-top: 8px; font-size: 12px; color: rgba(247, 242, 234, .7); }
+  .calc__breakdown.is-open .calc__bd-list { display: block; }
+  .calc__bd-list li { border-color: rgba(247, 242, 234, .18); }
+  .calc__lead { gap: 12px; }
+  .calc__lead .input__label { color: rgba(247, 242, 234, .6); }
+  .calc__lead .input input { height: 44px; color: #F7F2EA; border-bottom-color: rgba(247, 242, 234, .3); }
+  .calc__lead .input input::placeholder { color: rgba(247, 242, 234, .5); }
+  .calc__lead .input input:focus, .calc__lead .input.is-invalid input { border-bottom-color: #D9C3A5; }
+  .calc__lead .consent { color: rgba(247, 242, 234, .6); font-size: 11px; }
+  .calc__lead .consent.is-invalid .consent__box { border-color: #D9C3A5; }
+}

@@ -31,7 +31,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-cyrillic.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/img/hero-2560.webp" imagesrcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w, assets/img/hero-3840.webp 3840w" imagesizes="100vw" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=195">
+  <link rel="stylesheet" href="style.css?v=197">
   <script>document.documentElement.classList.add('js')</script>
 
   <script type="application/ld+json">
@@ -285,8 +285,25 @@
           <p class="calc__result-label">Стоимость под ключ</p>
           <p class="calc__total">от <span id="calc-total">0</span> ₽</p>
           <p class="calc__summary" id="calc-summary"></p>
+          <div class="calc__breakdown" data-breakdown hidden>
+            <button class="calc__more" type="button" aria-expanded="false" aria-controls="calc-breakdown">Подробнее о расчёте</button>
+            <ul class="calc__bd-list" id="calc-breakdown"></ul>
+          </div>
           <p class="calc__disclaimer">Расчёт приблизительный. Итоговая стоимость определяется на замере и может включать дополнительные работы</p>
-          <button class="btn btn--primary btn--block" type="button" data-open-request>Оставить заявку</button>
+          <div class="calc__lead" data-calc-lead>
+            <div class="hp" aria-hidden="true"><label>Не заполняйте это поле <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+            <label class="input">
+              <span class="input__label">Телефон</span>
+              <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__">
+            </label>
+            <button class="btn btn--primary btn--block" type="button" data-calc-lead-submit>Получить точную смету</button>
+            <label class="consent">
+              <input type="checkbox" name="consent">
+              <span class="consent__box"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span>Согласен на обработку персональных данных в соответствии с <a href="privacy.html" target="_blank">политикой конфиденциальности</a></span>
+            </label>
+            <p class="form__status" role="status" aria-live="polite"></p>
+          </div>
         </aside>
       </form>
     </div>
@@ -825,6 +842,6 @@
   <button class="cookie__btn" type="button">Ок</button>
 </div>
 
-<script src="main.js?v=84" defer></script>
+<script src="main.js?v=85" defer></script>
 </body>
 </html>

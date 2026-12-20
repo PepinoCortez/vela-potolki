@@ -526,6 +526,12 @@ const calc = (() => {
     totalRaf = requestAnimationFrame(step);
   };
   const summaryEl = $('#calc-summary');
+  const bdBox = $('[data-breakdown]'), bdList = $('.calc__bd-list', bdBox), bdMore = $('.calc__more', bdBox);
+  bdMore.addEventListener('click', () => {   // на телефоне разбивка свёрнута под ссылкой
+    const open = !bdBox.classList.contains('is-open');
+    bdBox.classList.toggle('is-open', open);
+    bdMore.setAttribute('aria-expanded', String(open));
+  });
   const AREA_MIN = 1, AREA_MAX = 150;
   const DEFAULT_KIND = 'classic', DEFAULT_CLASS = 'standard', DEFAULT_CANVAS = 'matte';
   let uid = 0, total = 0;
@@ -569,26 +575,27 @@ const calc = (() => {
   const items = d => {
     const lightsText = `${d.lights}\u00A0${plural(d.lights, ['светильник', 'светильника', 'светильников'])}`;   // число и слово не разрываются
     return [
-      { price: PRICES.ceilingPrices[d.kind][d.cls], qty: 1, base: d.area },
+      { price: PRICES.ceilingPrices[d.kind][d.cls], qty: 1, base: d.area,
+        name: `Потолок ${CEILING_KINDS[d.kind].label.toLowerCase()}, ${CEILING_CLASSES[d.cls].label.toLowerCase()}`, unit: 'м²' },
       { price: PRICES.spotLight,       qty: d.lights,      base: d.lights,
-        text: lightsText },
-      { price: PRICES.wiringPerPoint,  qty: d.lights,      base: d.lights },
+        text: lightsText, name: 'Светильники', unit: 'шт' },
+      { price: PRICES.wiringPerPoint,  qty: d.lights,      base: d.lights, name: 'Протяжка электрики', unit: 'точек' },
       { price: PRICES.lightLinesPerMeter, qty: d.lines,    base: d.lines,
-        text: `световые линии ${num(d.lines)}\u00A0п.м` },
+        text: `световые линии ${num(d.lines)}\u00A0п.м`, name: 'Световые линии', unit: 'п.м' },
       { price: PRICES.tracksPerMeter,  qty: d.tracks,      base: d.tracks,
-        text: `треки ${num(d.tracks)}\u00A0п.м` },
+        text: `треки ${num(d.tracks)}\u00A0п.м`, name: 'Треки', unit: 'п.м' },
       { price: PRICES.extraCorner[d.kind], qty: d.corners, base: d.corners,
-        text: `${d.corners}\u00A0доп.\u00A0${plural(d.corners, ['угол', 'угла', 'углов'])}` },
+        text: `${d.corners}\u00A0доп.\u00A0${plural(d.corners, ['угол', 'угла', 'углов'])}`, name: 'Дополнительные углы', unit: 'шт' },
       { price: PRICES.pipeBypass,      qty: d.pipes,       base: d.pipes,
-        text: `${d.pipes}\u00A0${plural(d.pipes, ['обход трубы', 'обхода труб', 'обходов труб'])}` },
+        text: `${d.pipes}\u00A0${plural(d.pipes, ['обход трубы', 'обхода труб', 'обходов труб'])}`, name: 'Обход труб', unit: 'шт' },
       { price: PRICES.curtainPerMeter[d.rows][d.cls], qty: d.curtain, base: d.curtain,
-        text: `скрытый карниз ${num(d.curtain)}\u00A0п.м, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}` },
+        text: `скрытый карниз ${num(d.curtain)}\u00A0п.м, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}`, name: `Скрытый карниз, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}`, unit: 'п.м' },
       { price: PRICES.tilePerMeter,    qty: d.tile ? 1 : 0,      base: d.perimeter,
-        text: 'монтаж по плитке или керамограниту' },
+        text: 'монтаж по плитке или керамограниту', name: 'Монтаж по плитке или керамограниту (периметр)', unit: 'п.м' },
       { price: PRICES.highCeiling,     qty: d.high ? 1 : 0,      base: d.area,
-        text: 'высота потолка больше 3 м' },
+        text: 'высота потолка больше 3 м', name: 'Высота потолка больше 3 м', unit: 'м²' },
       { price: PRICES.dismantling,     qty: d.dismantle ? 1 : 0, base: d.area,
-        text: 'демонтаж старого потолка' }
+        text: 'демонтаж старого потолка', name: 'Демонтаж старого потолка', unit: 'м²' }
     ];
   };
 
@@ -598,6 +605,11 @@ const calc = (() => {
     items(d).forEach(it => { if (it.qty && it.price != null) sum += it.price * it.base; });
     return sum;
   };
+
+  // Разбивка: «Название · количество × цена = сумма» — только позиции с количеством > 0 и известной ценой
+  const breakdown = d => items(d)
+    .filter(it => it.name && it.qty && it.price != null)
+    .map(it => ({ name: it.name, calc: `${num(it.base)}\u00A0${it.unit} × ${fmt(it.price)}\u00A0₽ = ${fmt(it.price * it.base)}\u00A0₽` }));
 
   // Сводка: только то, что выбрал пользователь
   const describe = d => {
@@ -653,6 +665,16 @@ const calc = (() => {
     showTotal(total);
 
     summaryEl.textContent = describe(d);
+
+    const rows = breakdown(d);
+    bdBox.hidden = !rows.length;
+    bdList.replaceChildren(...rows.map(r => {
+      const li = document.createElement('li');
+      const n = document.createElement('span'); n.textContent = r.name + ' · ';
+      const c = document.createElement('span'); c.className = 'calc__bd-sum'; c.textContent = r.calc;
+      li.append(n, c);
+      return li;
+    }));
     const r = field(room, 'areaRange');
     r.style.setProperty('--fill', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
   };
@@ -764,6 +786,9 @@ const calc = (() => {
         text: describe(d).split(' ').join(' '),
         labels: { kind: CEILING_KINDS[d.kind].label, cls: CEILING_CLASSES[d.cls].label, canvas: CANVAS_TYPES[d.canvas].label }
       };
+    },
+    breakdown() {
+      return breakdown(readRoom(rooms()[0])).map(r => `${r.name}: ${r.calc}`.replace(/\u00A0/g, ' '));
     },
     summary() {
       // в заявку уходит обычный текст: неразрывные пробелы заменяем на обычные
@@ -884,6 +909,49 @@ $$('.acc').forEach(item => {
         btn.disabled = false;
       }
     });
+  });
+})();
+
+/* ---------- Заявка прямо в карточке «Стоимость под ключ»: телефон + согласие, расчёт уходит вместе с заявкой ---------- */
+(() => {
+  const box = $('[data-calc-lead]');
+  if (!box) return;
+  const phone = $('input[name="phone"]', box), consent = $('input[name="consent"]', box), trap = $('input[name="website"]', box);
+  const btn = $('[data-calc-lead-submit]', box), status = $('.form__status', box);
+  const mark = (el, bad) => el.closest('.input, .consent').classList.toggle('is-invalid', bad);
+  box.addEventListener('input', e => e.target.closest('.input, .consent')?.classList.remove('is-invalid'));
+  phone.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
+
+  btn.addEventListener('click', async () => {
+    const badPhone = phone.value.replace(/\D/g, '').length !== 11, badConsent = !consent.checked;
+    mark(phone, badPhone); mark(consent, badConsent);
+    if (badPhone || badConsent) {
+      status.textContent = 'Проверьте телефон и согласие на обработку данных.';
+      if (badPhone) phone.focus();
+      return;
+    }
+    btn.disabled = true;
+    status.textContent = 'Отправляем…';
+    const rows = calc.breakdown();
+    const data = {
+      name: 'Без имени',   // имя в этой форме не спрашиваем; сервер требует непустое поле
+      phone: phone.value, contact: 'Звонок', consent: true, website: trap.value,
+      source: 'Калькулятор (карточка с ценой)',
+      details: `Расчёт: ${calc.summary()}${rows.length ? ' | Разбивка: ' + rows.join('; ') : ''}`.slice(0, 1000),
+      page: location.href
+    };
+    try {
+      const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      let json = null;
+      try { json = await res.json(); } catch (_) {}
+      if (!res.ok || !json || !json.ok) { const err = new Error((json && json.error) || res.status); err.userMessage = json && json.error; throw err; }
+      box.classList.add('is-sent');
+      status.textContent = 'Спасибо! Перезвоним в течение 15 минут';
+    } catch (err) {
+      status.textContent = (err.userMessage ? err.userMessage + ' ' : 'Не удалось отправить заявку. ') + 'Позвоните нам: +7 (915) 038-48-58';
+    } finally {
+      btn.disabled = false;
+    }
   });
 })();
 
