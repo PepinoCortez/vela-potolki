@@ -1830,3 +1830,17 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 .work-card__media:hover .work-card__play, .work-card__media:focus-visible .work-card__play { background: rgba(59, 48, 41, .75); transform: scale(1.1); }
 .work-card__media:focus, .work-card__media:focus-visible { outline: none; }
 html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+
+/* ===== «Наши работы», десктоп: лента на всю ширину окна; отступы ленты = отступ контейнера страницы ===== */
+@media (min-width: 769px), (max-height: 500px) and (orientation: landscape) {
+  .works-strip {
+    --vis: calc(100vw - var(--sbw, 0px));                                   /* ширина окна без полосы прокрутки */
+    --pad: max(var(--gutter), calc((var(--vis) - var(--container)) / 2));   /* левый край контейнера страницы */
+    margin-inline: calc(50% - var(--vis) / 2);                              /* вырываемся из контейнера на всю ширину окна */
+    padding-inline: 0;
+  }
+  .works-grid { padding-inline: var(--pad); scroll-padding-inline: var(--pad); scroll-snap-type: x mandatory; }
+  .works-grid .work-card { flex: 0 0 calc((var(--vis) - var(--pad) - 80px) / 4.15); scroll-snap-align: start; scroll-snap-stop: always; }   /* 4 карточки + 15% пятой */
+  .works-arrow--prev { left: 24px; }
+  .works-arrow--next { right: 24px; }
+}
