@@ -576,26 +576,26 @@ const calc = (() => {
     const lightsText = `${d.lights}\u00A0${plural(d.lights, ['светильник', 'светильника', 'светильников'])}`;   // число и слово не разрываются
     return [
       { price: PRICES.ceilingPrices[d.kind][d.cls], qty: 1, base: d.area,
-        name: `Потолок ${CEILING_KINDS[d.kind].label.toLowerCase()}, ${CEILING_CLASSES[d.cls].label.toLowerCase()}`, unit: 'м²' },
+        name: `Потолок ${CEILING_KINDS[d.kind].label.toLowerCase()}, ${CEILING_CLASSES[d.cls].label.toLowerCase()}`, unit: 'м²', priceOnly: true },
       { price: PRICES.spotLight,       qty: d.lights,      base: d.lights,
         text: lightsText, name: 'Светильники', unit: 'шт' },
-      { price: PRICES.wiringPerPoint,  qty: d.lights,      base: d.lights, name: 'Протяжка электрики', unit: 'точек' },
+      { price: PRICES.wiringPerPoint,  qty: d.lights,      base: d.lights, name: 'Протяжка электрики', unit: 'точек', priceOnly: true },
       { price: PRICES.lightLinesPerMeter, qty: d.lines,    base: d.lines,
-        text: `световые линии ${num(d.lines)}\u00A0п.м`, name: 'Световые линии', unit: 'п.м' },
+        text: `световые линии ${num(d.lines)}\u00A0п.м`, name: 'Световые линии', unit: 'м' },
       { price: PRICES.tracksPerMeter,  qty: d.tracks,      base: d.tracks,
-        text: `треки ${num(d.tracks)}\u00A0п.м`, name: 'Треки', unit: 'п.м' },
+        text: `треки ${num(d.tracks)}\u00A0п.м`, name: 'Треки', unit: 'м' },
       { price: PRICES.extraCorner[d.kind], qty: d.corners, base: d.corners,
         text: `${d.corners}\u00A0доп.\u00A0${plural(d.corners, ['угол', 'угла', 'углов'])}`, name: 'Дополнительные углы', unit: 'шт' },
       { price: PRICES.pipeBypass,      qty: d.pipes,       base: d.pipes,
         text: `${d.pipes}\u00A0${plural(d.pipes, ['обход трубы', 'обхода труб', 'обходов труб'])}`, name: 'Обход труб', unit: 'шт' },
       { price: PRICES.curtainPerMeter[d.rows][d.cls], qty: d.curtain, base: d.curtain,
-        text: `скрытый карниз ${num(d.curtain)}\u00A0п.м, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}`, name: `Скрытый карниз, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}`, unit: 'п.м' },
+        text: `скрытый карниз ${num(d.curtain)}\u00A0п.м, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}`, name: `Скрытый карниз, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}`, unit: 'м' },
       { price: PRICES.tilePerMeter,    qty: d.tile ? 1 : 0,      base: d.perimeter,
-        text: 'монтаж по плитке или керамограниту', name: 'Монтаж по плитке или керамограниту (периметр)', unit: 'п.м' },
+        text: 'монтаж по плитке или керамограниту', name: 'Монтаж по плитке или керамограниту', unit: 'м по периметру' },
       { price: PRICES.highCeiling,     qty: d.high ? 1 : 0,      base: d.area,
-        text: 'высота потолка больше 3 м', name: 'Высота потолка больше 3 м', unit: 'м²' },
+        text: 'высота потолка больше 3 м', name: 'Высота потолка больше 3 м', unit: 'м²', flag: true },
       { price: PRICES.dismantling,     qty: d.dismantle ? 1 : 0, base: d.area,
-        text: 'демонтаж старого потолка', name: 'Демонтаж старого потолка', unit: 'м²' }
+        text: 'демонтаж старого потолка', name: 'Демонтаж старого потолка', unit: 'м²', flag: true }
     ];
   };
 
@@ -607,9 +607,19 @@ const calc = (() => {
   };
 
   // Разбивка: «Название · количество × цена = сумма» — только позиции с количеством > 0 и известной ценой
+  // Разбивка по всем выбранным позициям (счётчик > 0, тумблер включён):
+  // цена есть — «Название · количество × цена = сумма»; цены нет (null) — «Название · количество — уточним на замере».
+  // Потолок и протяжка электрики без цены не показываются: это не отдельный выбор пользователя.
   const breakdown = d => items(d)
-    .filter(it => it.name && it.qty && it.price != null)
-    .map(it => ({ name: it.name, calc: `${num(it.base)}\u00A0${it.unit} × ${fmt(it.price)}\u00A0₽ = ${fmt(it.price * it.base)}\u00A0₽` }));
+    .filter(it => it.name && it.qty && !(it.priceOnly && it.price == null))
+    .map(it => {
+      const qty = it.flag && it.price == null ? '' : `${num(it.base)}\u00A0${it.unit}`;   // у тумблера без цены количества нет
+      if (it.price != null) {
+        const calc = `${qty} × ${fmt(it.price)}\u00A0₽ = ${fmt(it.price * it.base)}\u00A0₽`;
+        return { name: it.name, qty: calc, tail: '', text: `${it.name} · ${calc}` };
+      }
+      return { name: it.name, qty, tail: ' — уточним на замере', text: `${it.name}${qty ? ' · ' + qty : ''} — уточним на замере` };
+    });
 
   // Сводка: только то, что выбрал пользователь. base — площадь · вид · класс · полотно; extra — выбранные допы
   const describeParts = d => {
@@ -679,9 +689,9 @@ const calc = (() => {
     bdBox.hidden = !rows.length;
     bdList.replaceChildren(...rows.map(r => {
       const li = document.createElement('li');
-      const n = document.createElement('span'); n.textContent = r.name + ' · ';
-      const c = document.createElement('span'); c.className = 'calc__bd-sum'; c.textContent = r.calc;
-      li.append(n, c);
+      li.append(r.name + (r.qty ? ' · ' : ''));
+      if (r.qty) { const c = document.createElement('span'); c.className = 'calc__bd-sum'; c.textContent = r.qty; li.append(c); }
+      if (r.tail) li.append(r.tail);
       return li;
     }));
     const r = field(room, 'areaRange');
@@ -797,7 +807,7 @@ const calc = (() => {
       };
     },
     breakdown() {
-      return breakdown(readRoom(rooms()[0])).map(r => `${r.name}: ${r.calc}`.replace(/\u00A0/g, ' '));
+      return breakdown(readRoom(rooms()[0])).map(r => r.text.replace(/\u00A0/g, ' '));
     },
     summary() {
       // в заявку уходит обычный текст: неразрывные пробелы заменяем на обычные
