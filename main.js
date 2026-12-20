@@ -841,6 +841,7 @@ $$('.acc').forEach(item => {
   const PHONE_FALLBACK = '+7 (915) 038-48-58';
 
   // маска телефона: +7 (___) ___-__-__
+  // скобка и дефисы появляются только когда после них уже есть цифра — тогда Backspace не упирается в служебный символ
   const formatPhone = value => {
     let d = value.replace(/\D/g, '');
     if (!d) return '';
@@ -849,16 +850,45 @@ $$('.acc').forEach(item => {
     d = d.slice(0, 11);
     let out = '+7';
     if (d.length > 1) out += ' (' + d.slice(1, 4);
-    if (d.length >= 4) out += ')';
-    if (d.length > 4) out += ' ' + d.slice(4, 7);
+    if (d.length > 4) out += ') ' + d.slice(4, 7);
     if (d.length > 7) out += '-' + d.slice(7, 9);
     if (d.length > 9) out += '-' + d.slice(9, 11);
     return out;
   };
 
+  // записывает значение с маской и ставит курсор после того же количества цифр, что было слева от него
+  const setMasked = (input, raw, caretRaw) => {
+    const left = raw.slice(0, caretRaw);
+    let n = left.replace(/\D/g, '').length;
+    if (n && !/^\D*[78]/.test(left)) n += 1;   // код страны «7» дописывается маской
+    const out = formatPhone(raw);
+    let pos = 0, seen = 0;
+    if (n > 0) for (pos = 0; pos < out.length && seen < n; pos++) if (/\d/.test(out[pos])) seen++;
+    input.value = out;
+    if (document.activeElement === input) input.setSelectionRange(pos, pos);
+  };
+
   $$('input[type="tel"]').forEach(input => {
-    input.addEventListener('input', () => { input.value = formatPhone(input.value); });
-    input.addEventListener('focus', () => { if (!input.value) input.value = '+7 ('; });
+    // Backspace / Delete на служебном символе (пробел, скобка, дефис): маска вернула бы его на место,
+    // поэтому вместе с ним удаляем ближайшую цифру
+    let last = input.value;
+    input.addEventListener('input', e => {
+      const raw = input.value, caret = input.selectionStart ?? raw.length;
+      if (e.inputType === 'deleteContentBackward' && last.length > raw.length && formatPhone(raw) === last) {
+        let k = caret - 1;
+        while (k >= 0 && !/\d/.test(raw[k])) k--;
+        k = Math.max(k, 0);
+        setMasked(input, raw.slice(0, k) + raw.slice(caret), k);
+      } else if (e.inputType === 'deleteContentForward' && last.length > raw.length && formatPhone(raw) === last) {
+        let k = caret;
+        while (k < raw.length && !/\d/.test(raw[k])) k++;
+        setMasked(input, raw.slice(0, caret) + raw.slice(k + 1), caret);
+      } else {
+        setMasked(input, raw, caret);
+      }
+      last = input.value;
+    });
+    input.addEventListener('focus', () => { if (!input.value) input.value = '+7 ('; last = input.value; });
     input.addEventListener('blur', () => { if (input.value.replace(/\D/g, '').length <= 1) input.value = ''; });
   });
 
