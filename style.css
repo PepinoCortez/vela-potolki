@@ -1844,3 +1844,22 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
   .works-arrow--prev { left: 24px; }
   .works-arrow--next { right: 24px; }
 }
+
+/* ===== «Наши работы», от 640px: без ленты и стрелок — сетка карточек по ширине контейнера страницы ===== */
+@media (min-width: 640px) {
+  .works-strip { margin-inline: 0; padding-inline: 0; }
+  .works-strip .works-arrow, .works .carousel-dots { display: none; }
+  .works-grid {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px 20px;   /* планшет: 3 + 2 по центру */
+    overflow: visible; margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; scroll-snap-type: none;
+  }
+  .works-grid .work-card { flex: none; min-width: 0; grid-column: span 2; }
+  .works-grid .work-card:nth-child(4) { grid-column: 2 / span 2; }
+  .works-grid .work-card:nth-child(5) { grid-column: 4 / span 2; }
+}
+@media (min-width: 900px) {
+  .works-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }   /* 5 равных колонок, gap 20px */
+  .works-grid .work-card, .works-grid .work-card:nth-child(4), .works-grid .work-card:nth-child(5) { grid-column: auto; }
+  .work-card__play { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
+  .work-card__play svg { width: 20px; height: 20px; }
+}
