@@ -1754,8 +1754,9 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   }
   .works-arrow:hover { background: #fff; }
   .works-arrow:disabled { opacity: 0; pointer-events: none; }
-  .works-arrow--prev { left: 12px; }
-  .works-arrow--next { right: 12px; }
+  .works-strip { padding-inline: 64px; }   /* стрелки — в боковых полях, не поверх видео */
+  .works-arrow--prev { left: 0; }
+  .works-arrow--next { right: 0; }
 }
 @media (min-width: 1100px) { .works-grid .work-card { flex-basis: calc((100% - 60px) / 4); } }
 @media (max-height: 500px) and (orientation: landscape) { .works-grid { gap: 12px; } .works-grid .work-card { flex-basis: calc((100% - 36px) / 4); } }
