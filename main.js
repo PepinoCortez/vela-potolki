@@ -69,6 +69,15 @@ const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = n => Math.round(n).toLocaleString('ru-RU');
 
+/* ---------- Первый экран: «от N ₽ за м² под ключ» — минимальная цена из PRICES (классический, Стандарт, матовое — как в калькуляторе); если цена не задана, строка скрыта ---------- */
+(() => {
+  const row = $('[data-hero-from]');
+  const price = PRICES.ceilingPrices.classic.standard;
+  if (!row || !(price > 0)) return;
+  $('[data-hero-from-n]', row).textContent = fmt(price) + '\u00A0₽';
+  row.hidden = false;
+})();
+
 /* ---------- Кольцо фокуса только при управлении с клавиатуры ----------
    Класс is-kbd на <html> включается при Tab/стрелках/пробеле и снимается при клике мышью или касании. */
 (() => {
