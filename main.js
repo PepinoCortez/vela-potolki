@@ -576,7 +576,7 @@ const calc = (() => {
     const lightsText = `${d.lights}\u00A0${plural(d.lights, ['светильник', 'светильника', 'светильников'])}`;   // число и слово не разрываются
     return [
       { price: PRICES.ceilingPrices[d.kind][d.cls], qty: 1, base: d.area,
-        name: `Потолок ${CEILING_KINDS[d.kind].label.toLowerCase()}, ${CEILING_CLASSES[d.cls].label.toLowerCase()}`, unit: 'м²', priceOnly: true },
+        name: `${CEILING_KINDS[d.kind].label} потолок, ${CEILING_CLASSES[d.cls].label}, ${CANVAS_TYPES[d.canvas].label.toLowerCase()}`, unit: 'м²' },
       { price: PRICES.spotLight,       qty: d.lights,      base: d.lights,
         text: lightsText, name: 'Светильники', unit: 'шт' },
       { price: PRICES.wiringPerPoint,  qty: d.lights,      base: d.lights, name: 'Протяжка электрики', unit: 'точек', priceOnly: true },
@@ -609,7 +609,7 @@ const calc = (() => {
   // Разбивка: «Название · количество × цена = сумма» — только позиции с количеством > 0 и известной ценой
   // Разбивка по всем выбранным позициям (счётчик > 0, тумблер включён):
   // цена есть — «Название · количество × цена = сумма»; цены нет (null) — «Название · количество — уточним на замере».
-  // Потолок и протяжка электрики без цены не показываются: это не отдельный выбор пользователя.
+  // Первая строка — всегда сам потолок. Протяжка электрики без цены не показывается: это не отдельный выбор пользователя.
   const breakdown = d => items(d)
     .filter(it => it.name && it.qty && !(it.priceOnly && it.price == null))
     .map(it => {
