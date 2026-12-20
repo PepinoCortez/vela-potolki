@@ -1868,7 +1868,7 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
 .calc .area-field { background: rgba(255, 255, 255, .5); }
 
 /* ===== Калькулятор: разбивка расчёта и заявка прямо в карточке «Стоимость под ключ» ===== */
-.calc__breakdown { margin: -12px 0 28px; }
+.calc__breakdown { margin: 0 0 28px; }
 .calc__breakdown[hidden] { display: none; }
 .calc__more { display: none; }
 .calc__bd-list { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 1.5; color: var(--muted-dark); }
@@ -1906,3 +1906,10 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
   .calc .room__card .field-group:has(.stepper):not(:has(.field-group__text))::after { display: none; }   /* пустая строка под счётчиками */
   .calc .room__card .segmented--mini { margin: 14px auto 0; }       /* «Однорядный / Двухрядный» — по центру колонки «Карниз» */
 }
+
+/* ===== «Почему VELA»: подпись «Смотреть видео» на тёмной полупрозрачной плашке; в карточке цены сводка скрыта (её повторяет первая строка разбивки) ===== */
+.why-video__label {
+  left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; padding: 4px 12px; border-radius: 999px;
+  background: rgba(59, 48, 41, .5); text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+}
+.calc__summary { display: none; }
