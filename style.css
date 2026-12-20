@@ -1819,3 +1819,11 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
   background: rgba(59, 48, 41, .5); text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
 }
 
+
+/* ===== Hero, десктоп: затемнение сильное слева (под текстом) и плавно сходит к правому краю — линии и подсветка справа яркие ===== */
+@media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px) {
+  .hero__bg::after {
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 44%, rgba(0, 0, 0, .55) 62%, rgba(0, 0, 0, .18) 82%, rgba(0, 0, 0, .04) 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 44%, rgba(0, 0, 0, .55) 62%, rgba(0, 0, 0, .18) 82%, rgba(0, 0, 0, .04) 100%);
+  }
+}
