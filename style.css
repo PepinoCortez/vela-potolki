@@ -1897,3 +1897,12 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
   .calc__lead .consent { color: rgba(247, 242, 234, .6); font-size: 11px; }
   .calc__lead .consent.is-invalid .consent__box { border-color: #D9C3A5; }
 }
+
+/* ===== Калькулятор, только десктоп (от 900px): сводка, карниз, отступы, верх карточки цены, пояснение внизу ===== */
+@media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px) {
+  .calc .calc__sum-extra { display: none; }                         /* допы уже есть в разбивке */
+  .calc .calc__result { margin-top: 0; display: flex; flex-direction: column; }   /* верх правой карточки — на уровне верха левой колонки */
+  .calc .calc__disclaimer { order: 99; margin: 20px 0 0; padding-top: 16px; font-size: 11px; line-height: 1.5; }   /* в самом низу, под согласием */
+  .calc .room__card .field-group:has(.stepper):not(:has(.field-group__text))::after { display: none; }   /* пустая строка под счётчиками */
+  .calc .room__card .segmented--mini { margin: 14px auto 0; }       /* «Однорядный / Двухрядный» — по центру колонки «Карниз» */
+}

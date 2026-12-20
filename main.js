@@ -611,12 +611,14 @@ const calc = (() => {
     .filter(it => it.name && it.qty && it.price != null)
     .map(it => ({ name: it.name, calc: `${num(it.base)}\u00A0${it.unit} × ${fmt(it.price)}\u00A0₽ = ${fmt(it.price * it.base)}\u00A0₽` }));
 
-  // Сводка: только то, что выбрал пользователь
-  const describe = d => {
-    const parts = [`${num(d.area)}\u00A0м²`, CEILING_KINDS[d.kind].label, CEILING_CLASSES[d.cls].label, CANVAS_TYPES[d.canvas].label];
-    items(d).forEach(it => { if (it.text && it.qty) parts.push(it.text); });
-    return parts.join(' · ');
+  // Сводка: только то, что выбрал пользователь. base — площадь · вид · класс · полотно; extra — выбранные допы
+  const describeParts = d => {
+    const base = [`${num(d.area)}\u00A0м²`, CEILING_KINDS[d.kind].label, CEILING_CLASSES[d.cls].label, CANVAS_TYPES[d.canvas].label];
+    const extra = [];
+    items(d).forEach(it => { if (it.text && it.qty) extra.push(it.text); });
+    return { base, extra };
   };
+  const describe = d => { const p = describeParts(d); return [...p.base, ...p.extra].join(' · '); };
 
   // подсказка под переключателем — только для выбранного вида; при смене плавно меняется
   // плавная смена текста подсказки: text() считается в момент подстановки
@@ -664,7 +666,14 @@ const calc = (() => {
     total = Math.ceil(priceRoom(d) / 100) * 100;     // округление вверх до 100 ₽
     showTotal(total);
 
-    summaryEl.textContent = describe(d);
+    // в карточке цены: основа всегда; допы (они есть в разбивке) — отдельным фрагментом, который на десктопе скрыт стилями
+    const sp = describeParts(d);
+    const baseEl = document.createElement('span'); baseEl.textContent = sp.base.join(' · ');
+    summaryEl.replaceChildren(baseEl);
+    if (sp.extra.length) {
+      const extraEl = document.createElement('span'); extraEl.className = 'calc__sum-extra'; extraEl.textContent = ' · ' + sp.extra.join(' · ');
+      summaryEl.append(extraEl);
+    }
 
     const rows = breakdown(d);
     bdBox.hidden = !rows.length;
