@@ -1801,7 +1801,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 
 /* ===== «Наши работы», десктоп: лента от левого края контейнера до края экрана справа; виден краешек следующей карточки ===== */
 @media (min-width: 769px), (max-height: 500px) and (orientation: landscape) {
-  .works-strip { padding-inline: 0; margin-right: calc(50% - 50vw); }
+  .works-strip { padding-inline: 0; margin-right: calc(50% - 50vw + var(--sbw, 0px) / 2); }   /* --sbw — ширина полосы прокрутки (main.js), чтобы стрелка «›» не пряталась под ней */
   .works-grid { gap: 20px; }
   .works-grid .work-card { flex: 0 0 calc((100% - 60px) / 3.15); }   /* 3 карточки + 15% четвёртой */
   .works-arrow--prev { left: 24px; }

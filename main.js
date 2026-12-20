@@ -392,6 +392,7 @@ $$('dialog.modal').forEach(dlg => {
   const grid = $('.works-grid', strip), prev = $('.works-arrow--prev', strip), next = $('.works-arrow--next', strip);
   const step = () => { const c = grid.children[0], gap = parseFloat(getComputedStyle(grid).columnGap) || 0; return c.getBoundingClientRect().width + gap; };
   const upd = () => {
+    document.documentElement.style.setProperty('--sbw', Math.max(0, window.innerWidth - document.documentElement.clientWidth) + 'px');   // полоса прокрутки страницы
     prev.disabled = grid.scrollLeft <= 2;
     next.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 2;
     const media = $('.work-card__media', grid);
