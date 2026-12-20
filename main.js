@@ -317,6 +317,9 @@ $$('dialog.modal').forEach(dlg => {
     vid.removeAttribute('src');
     vid.load();
     if (!$$('dialog.modal').some(d => d.open)) document.body.classList.remove('is-locked');
+    // мышь/касание: видимый фокус на карточку не возвращаем; клавиатура: браузер вернул фокус — оставляем
+    const ae = document.activeElement;
+    if (ae && ae.matches('[data-lightbox]') && !document.documentElement.classList.contains('is-kbd')) ae.blur();
   });
 })();
 

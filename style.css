@@ -1822,3 +1822,10 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .work-card__body { padding-top: 14px; }
   .works__cta, .works__cta.btn { margin-top: 24px; }
 }
+
+/* ===== «Наши работы»: «▶» одинаковая на телефоне и десктопе; обводка фокуса — только при управлении с клавиатуры ===== */
+.work-card__play { width: 56px; height: 56px; margin: -28px 0 0 -28px; background: rgba(59, 48, 41, .55); border: 1px solid rgba(255, 255, 255, .5); color: #fff; }
+.work-card__play svg { width: 21px; height: 21px; margin-left: 2px; }
+.work-card__media:hover .work-card__play, .work-card__media:focus-visible .work-card__play { background: rgba(59, 48, 41, .75); transform: scale(1.1); }
+.work-card__media:focus, .work-card__media:focus-visible { outline: none; }
+html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
