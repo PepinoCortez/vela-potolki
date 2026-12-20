@@ -1863,3 +1863,6 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
   .work-card__play { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
   .work-card__play svg { width: 20px; height: 20px; }
 }
+
+/* Калькулятор: поле «Площадь» — светлый фон, как у карточек «Уточнить расчёт» и с ценой */
+.calc .area-field { background: rgba(255, 255, 255, .5); }
