@@ -31,7 +31,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-cyrillic.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/img/hero-2560.webp" imagesrcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w, assets/img/hero-3840.webp 3840w" imagesizes="100vw" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=210">
+  <link rel="stylesheet" href="style.css?v=213">
   <script>document.documentElement.classList.add('js')</script>
 
   <script type="application/ld+json">
@@ -596,13 +596,13 @@
         <div class="area-ctl">
           <button type="button" class="stepper__btn" data-area-step="-1" aria-label="Меньше на 1 м²"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
           <div class="area-field">
-            <input type="number" data-f="area" min="1" max="150" step="1" value="1" inputmode="numeric" autocomplete="off" aria-label="Площадь, м²">
+            <input type="number" data-f="area" min="1" max="150" step="1" value="20" inputmode="numeric" autocomplete="off" aria-label="Площадь, м²">
             <span class="area-field__unit" aria-hidden="true">м²</span>
           </div>
           <button type="button" class="stepper__btn" data-area-step="1" aria-label="Больше на 1 м²"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
         </div>
         <div class="area-slider">
-          <input class="range" type="range" data-f="areaRange" min="1" max="150" step="1" value="1" autocomplete="off" aria-label="Площадь, ползунок">
+          <input class="range" type="range" data-f="areaRange" min="1" max="150" step="1" value="20" autocomplete="off" aria-label="Площадь, ползунок">
           <div class="range__scale"><span>1 м²</span><span>150 м²</span></div>
         </div>
       </div>
@@ -820,6 +820,6 @@
   <button class="cookie__btn" type="button">Ок</button>
 </div>
 
-<script src="main.js?v=98" defer></script>
+<script src="main.js?v=99" defer></script>
 </body>
 </html>
