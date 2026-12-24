@@ -1607,12 +1607,12 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
 .calc .room__steppers { align-items: end; }
 
 /* ===== «Карниз»: компактный переключатель «Однорядный / Двухрядный» под счётчиком ===== */
-.calc .room__card [data-curtain-rows][hidden] { display: none !important; }
+.calc .room__card [data-curtain-rows][hidden], .calc .room__card [data-light-type][hidden], .calc .room__card [data-line-joints][hidden], .calc .room__card [data-curtain-light][hidden] { display: none !important; }
 .calc .room__card .segmented--mini { height: 36px; width: max-content; max-width: 100%; margin-top: 12px; grid-auto-columns: auto; }
 .calc .room__card .segmented--mini .segmented__item > span { font-size: 12px; padding: 0 6px; }
-.calc .room__steppers:has([data-curtain-rows]) { align-items: start; }   /* счётчики ряда «Конструкция» на одной линии */
+.calc .room__steppers:has([data-curtain-rows]), .calc .room__steppers:has([data-light-type]) { align-items: start; }   /* счётчики ряда «Конструкция» на одной линии */
 @media (max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
-  .calc .room__card .field-group:has([data-curtain-rows]) { flex-wrap: wrap; }
+  .calc .room__card .field-group:has([data-curtain-rows]), .calc .room__card .field-group:has([data-light-type]) { flex-wrap: wrap; }
   .calc .room__card .segmented--mini { flex: 0 0 100%; width: auto; max-width: none; margin: 8px 0 4px; grid-auto-columns: minmax(0, 1fr); }
 }
 
@@ -1624,7 +1624,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .calc .room__card .field-group:has(.stepper) .field-group__label { order: 1; margin: 0 0 14px; white-space: nowrap; text-align: center; letter-spacing: .06em; }
   .calc .room__card .field-group:has(.stepper) .stepper { order: 2; }
   
-  .calc .room__card [data-curtain-rows] { order: 4; }   /* «Однорядный / Двухрядный» — под местом подсказки */
+  .calc .room__card [data-curtain-rows], .calc .room__card [data-light-type] { order: 4; }   /* «Однорядный / Двухрядный» — под местом подсказки */
   /* нет подсказки — под счётчиком пустое место той же высоты */
   .calc .room__card .field-group:has(.stepper):not(:has(.field-group__text))::after { content: ''; order: 3; display: block; height: 19.5px; margin-top: 10px; }
 }
@@ -1826,4 +1826,12 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
     -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 44%, rgba(0, 0, 0, .55) 62%, rgba(0, 0, 0, .18) 82%, rgba(0, 0, 0, .04) 100%);
     mask-image: linear-gradient(90deg, #000 0%, #000 44%, rgba(0, 0, 0, .55) 62%, rgba(0, 0, 0, .18) 82%, rgba(0, 0, 0, .04) 100%);
   }
+}
+
+/* ===== Калькулятор: Г-/Т-соединения (под световыми линиями) и «Подсветка в карнизе» (под карнизом) ===== */
+.calc .room__card .room__steppers--joints { margin-top: 28px; }
+.calc .room__card [data-curtain-light] { margin-top: 8px; }
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .calc .room__card .room__steppers--joints { margin-top: 0; }
+  .calc .room__card [data-curtain-light] { margin-top: 0; }
 }

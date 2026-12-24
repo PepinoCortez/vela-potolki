@@ -7,38 +7,70 @@
 const FORM_ENDPOINT = 'https://functions.yandexcloud.net/d4eoslhr7b17fgsm3c7k';
 
 /* ---------- ЦЕНЫ КАЛЬКУЛЯТОРА ----------
-   Все суммы — в рублях. null означает «цена пока неизвестна»: такая позиция
-   просто не прибавляется к сумме (никаких пометок на сайте для неё нет).
-   Итог — «от N ₽», где N — сумма известных цен (пока ничего не задано, это «от 0 ₽»).
-   Впишите числа вместо null.
+   Все суммы — в рублях. Везде, где у позиции два класса, цена задаётся парой
+   { standard: …, premium: … }. Помощник pair(стандарт) считает Премиум как Стандарт × (1 + PREMIUM_MARKUP);
+   pair(стандарт, премиум) — когда у Премиума своя, отдельная цена.
+   null — «цена пока неизвестна»: позиция не прибавляется к сумме и в разбивке идёт с пометкой «уточним на замере».
+   Итог — «от N ₽», округлённый вверх до 100 ₽.
    Периметр комнаты (нужен для монтажа в плитку) = 4 × √площадь, округлённый вверх. */
+
+/* Наценка Премиума к Стандарту: 0.20 = +20 % (Премиум = Стандарт × 1,2) */
+const PREMIUM_MARKUP = 0.20;
+const pair = (standard, premium) => ({
+  standard,
+  premium: premium !== undefined ? premium : (standard == null ? null : Math.round(standard * (1 + PREMIUM_MARKUP) * 100) / 100)
+});
+
 const PRICES = {
-  // Цена потолка ЗА м² ПОД КЛЮЧ (полотно + профиль + 4 угла + монтаж):
-  // ceilingPrices[вид потолка][класс]. На карточках классов цена не показывается: итог зависит от допов.
+  // ВИД ПОТОЛКА, ₽ за м² под ключ (цена включает матовое полотно)
   ceilingPrices: {
-    classic:  { standard: null, premium: null },   // Классический
-    shadow:   { standard: null, premium: null },   // Теневой
-    floating: { standard: null, premium: null }    // Парящий с подсветкой (лента включена)
+    classic:  pair(1200),         // Классический: Стандарт 1200, Премиум = +наценка
+    shadow:   pair(1200, 1600),   // Теневой: Стандарт 1200, Премиум 1600 (своя цена)
+    floating: pair(2000)          // Парящий: Стандарт 2000, Премиум = +наценка
   },
 
-  spotLight: null,        // светильник, ₽ за шт.
-  wiringPerPoint: null,   // протяжка электрики, ₽ за одну точку (светильник)
+  // ПОЛОТНО: доплата к цене вида потолка, ₽ за м² (одинаковая для обоих классов, без наценки)
+  canvasSurcharge: {
+    matte:  0,      // Матовое — входит в цену вида
+    glossy: 0,      // Глянцевое — без доплаты
+    color:  500,    // Цветное — любой оттенок под заказ
+    fabric: 1500    // Тканевое
+  },
 
-  // Дополнительный угол сверх четырёх, ₽ за шт. — зависит от вида потолка
-  extraCorner: { classic: null, shadow: null, floating: null },
+  // СВЕТ
+  spotLight:         pair(350, 550),    // светильник обычный, ₽ за шт.: Стандарт 350, Премиум 550
+  spotLightRecessed: pair(1400, 1400),  // светильник со втяжкой, ₽ за шт.: 1400 в любом классе
+  wiringPerPoint: null,                 // протяжка электрики, ₽ за точку (отдельно не считаем)
+  lightLinesPerMeter: pair(3500),       // световая линия, ₽ за пог. м (поклейка ленты входит; лента и блок питания — нет)
+  lineCornerL: pair(950),               // Г-соединение световых линий, ₽ за шт.
+  lineCornerT: pair(1900),              // Т-соединение световых линий, ₽ за шт.
+  tracksPerMeter: pair(3500, 4200),     // трек (шинопровод), ₽ за пог. м: Стандарт 3500, Премиум 4200
 
-  pipeBypass: null,         // обход трубы, ₽ за шт.
-  // скрытый карниз, ₽ за п.м: [однорядный / двухрядный][класс] (значения-заглушки, цены пока не заданы)
+  // КОНСТРУКЦИЯ
+  // дополнительный угол сверх четырёх, ₽ за шт. — зависит от вида потолка
+  extraCorner: {
+    classic:  pair(350, 950),   // Классический: Стандарт 350, Премиум 950
+    shadow:   pair(350, 950),   // Теневой: Стандарт 350, Премиум 950
+    floating: pair(950)         // Парящий: Стандарт 950, Премиум = +наценка
+  },
+  // обход трубы, ₽ за шт. — зависит от вида потолка (Премиум = +наценка)
+  pipeBypass: {
+    classic:  pair(750),
+    shadow:   pair(750),
+    floating: pair(1100)
+  },
+  // скрытый карниз, ₽ за пог. м (Премиум = +наценка)
   curtainPerMeter: {
-    single: { standard: null, premium: null },
-    double: { standard: null, premium: null }
+    single: pair(1950),   // однорядный
+    double: pair(6000)    // двухрядный
   },
-  lightLinesPerMeter: null, // световая линия, ₽ за п.м
-  tracksPerMeter: null,     // трек (шинопровод), ₽ за п.м
+  curtainLightPerMeter: pair(100),   // подсветка в карнизе (только двухрядный), ₽ за пог. м карниза
 
-  tilePerMeter: 500,        // монтаж по плитке / керамограниту, ₽ за п.м периметра
-  highCeiling: null,        // высота потолка больше 3 м, надбавка ₽ за м² площади
-  dismantling: null         // демонтаж старого потолка, ₽ за м² площади
+  // УСЛОВИЯ НА ОБЪЕКТЕ (Премиум = +наценка)
+  tilePerMeter: pair(500),   // монтаж по плитке / керамограниту, ₽ за пог. м периметра
+  highCeiling: pair(450),    // высота потолка больше 3 м, надбавка ₽ за м² площади
+  dismantling: pair(700),    // демонтаж старого потолка, ₽ за м² площади
+  acInterference: pair(1500) // кондиционер мешает монтажу, ₽ разово
 };
 
 /* Названия и подсказки (текст, не цены): можно менять свободно */
@@ -49,9 +81,13 @@ const CEILING_KINDS = {
 };
 const CANVAS_TYPES = {
   matte:  { label: 'Матовое',    hint: 'Как идеально ровная побелка' },
-  satin:  { label: 'Сатиновое',  hint: 'Мягкий перламутровый отблеск' },
   glossy: { label: 'Глянцевое',  hint: 'Отражает свет, визуально выше потолок' },
+  color:  { label: 'Цветное',    hint: 'Любой оттенок под заказ' },
   fabric: { label: 'Тканевое',   hint: 'Фактура ткани, дышащий материал' }
+};
+const LIGHT_TYPES = {
+  normal:   { label: 'Обычные' },
+  recessed: { label: 'Со втяжкой' }
 };
 const CURTAIN_ROWS = {
   single: { label: 'Однорядный' },
@@ -483,11 +519,16 @@ const calc = (() => {
       canvas: $('[data-f="canvas"]:checked', room).value,
       lights: st('lights'),
       lines: st('lines'),
+      lightType: $('[data-f="lightType"]:checked', room).value,
+      jointsL: st('lines') > 0 ? st('jointsL') : 0,   // соединения считаются только при световых линиях
+      jointsT: st('lines') > 0 ? st('jointsT') : 0,
       tracks: st('tracks'),
       corners: st('corners'),
       pipes: st('pipes'),
       curtain: st('curtain'),
       rows: $('[data-f="rows"]:checked', room).value,
+      curtainLight: field(room, 'curtainLight').checked,
+      ac: field(room, 'ac').checked,
       tile: field(room, 'tile').checked,
       high: field(room, 'high').checked,
       dismantle: field(room, 'dismantle').checked
@@ -498,29 +539,41 @@ const calc = (() => {
   // base — на что умножается цена (шт., п.м, м²),
   // text — как показать в сводке выбранного.
   const items = d => {
-    const lightsText = `${d.lights}\u00A0${plural(d.lights, ['светильник', 'светильника', 'светильников'])}`;   // число и слово не разрываются
+    const lightsText = `${d.lights}\u00A0${plural(d.lights, ['светильник', 'светильника', 'светильников'])}${d.lightType === 'recessed' ? ' со\u00A0втяжкой' : ''}`;   // число и слово не разрываются
+    const cls = d.cls;
+    const dbl = d.rows === 'double' && d.curtain > 0;   // подсветка в карнизе — только при двухрядном
+    const canvasExtra = PRICES.canvasSurcharge[d.canvas];
+    const ceilingBase = PRICES.ceilingPrices[d.kind][cls];
     return [
-      { price: PRICES.ceilingPrices[d.kind][d.cls], qty: 1, base: d.area,
-        name: `${CEILING_KINDS[d.kind].label} потолок, ${CEILING_CLASSES[d.cls].label}, ${CANVAS_TYPES[d.canvas].label.toLowerCase()}`, unit: 'м²' },
-      { price: PRICES.spotLight,       qty: d.lights,      base: d.lights,
-        text: lightsText, name: 'Светильники', unit: 'шт' },
+      { price: ceilingBase == null ? null : ceilingBase + canvasExtra, qty: 1, base: d.area,
+        name: `${CEILING_KINDS[d.kind].label} потолок, ${CEILING_CLASSES[cls].label}, ${CANVAS_TYPES[d.canvas].label.toLowerCase()}`, unit: 'м²' },
+      { price: (d.lightType === 'recessed' ? PRICES.spotLightRecessed : PRICES.spotLight)[cls], qty: d.lights, base: d.lights,
+        text: lightsText, name: d.lightType === 'recessed' ? 'Светильники со втяжкой' : 'Светильники', unit: 'шт' },
       { price: PRICES.wiringPerPoint,  qty: d.lights,      base: d.lights, name: 'Протяжка электрики', unit: 'точек', priceOnly: true },
-      { price: PRICES.lightLinesPerMeter, qty: d.lines,    base: d.lines,
+      { price: PRICES.lightLinesPerMeter[cls], qty: d.lines, base: d.lines,
         text: `световые линии ${num(d.lines)}\u00A0п.м`, name: 'Световые линии', unit: 'м' },
-      { price: PRICES.tracksPerMeter,  qty: d.tracks,      base: d.tracks,
+      { price: PRICES.lineCornerL[cls], qty: d.jointsL, base: d.jointsL,
+        text: `${d.jointsL}\u00A0${plural(d.jointsL, ['Г-соединение', 'Г-соединения', 'Г-соединений'])}`, name: 'Г-соединения линий', unit: 'шт' },
+      { price: PRICES.lineCornerT[cls], qty: d.jointsT, base: d.jointsT,
+        text: `${d.jointsT}\u00A0${plural(d.jointsT, ['Т-соединение', 'Т-соединения', 'Т-соединений'])}`, name: 'Т-соединения линий', unit: 'шт' },
+      { price: PRICES.tracksPerMeter[cls],  qty: d.tracks,      base: d.tracks,
         text: `треки ${num(d.tracks)}\u00A0п.м`, name: 'Треки', unit: 'м' },
-      { price: PRICES.extraCorner[d.kind], qty: d.corners, base: d.corners,
+      { price: PRICES.extraCorner[d.kind][cls], qty: d.corners, base: d.corners,
         text: `${d.corners}\u00A0доп.\u00A0${plural(d.corners, ['угол', 'угла', 'углов'])}`, name: 'Дополнительные углы', unit: 'шт' },
-      { price: PRICES.pipeBypass,      qty: d.pipes,       base: d.pipes,
+      { price: PRICES.pipeBypass[d.kind][cls],      qty: d.pipes,       base: d.pipes,
         text: `${d.pipes}\u00A0${plural(d.pipes, ['обход трубы', 'обхода труб', 'обходов труб'])}`, name: 'Обход труб', unit: 'шт' },
-      { price: PRICES.curtainPerMeter[d.rows][d.cls], qty: d.curtain, base: d.curtain,
+      { price: PRICES.curtainPerMeter[d.rows][cls], qty: d.curtain, base: d.curtain,
         text: `скрытый карниз ${num(d.curtain)}\u00A0п.м, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}`, name: `Скрытый карниз, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}`, unit: 'м' },
-      { price: PRICES.tilePerMeter,    qty: d.tile ? 1 : 0,      base: d.perimeter,
+      { price: PRICES.curtainLightPerMeter[cls], qty: dbl && d.curtainLight ? 1 : 0, base: d.curtain,
+        text: 'подсветка в карнизе', name: 'Подсветка в карнизе', unit: 'м' },
+      { price: PRICES.tilePerMeter[cls],    qty: d.tile ? 1 : 0,      base: d.perimeter,
         text: 'монтаж по плитке или керамограниту', name: 'Монтаж по плитке или керамограниту', unit: 'м по периметру' },
-      { price: PRICES.highCeiling,     qty: d.high ? 1 : 0,      base: d.area,
+      { price: PRICES.highCeiling[cls],     qty: d.high ? 1 : 0,      base: d.area,
         text: 'высота потолка больше 3 м', name: 'Высота потолка больше 3 м', unit: 'м²', flag: true },
-      { price: PRICES.dismantling,     qty: d.dismantle ? 1 : 0, base: d.area,
-        text: 'демонтаж старого потолка', name: 'Демонтаж старого потолка', unit: 'м²', flag: true }
+      { price: PRICES.dismantling[cls],     qty: d.dismantle ? 1 : 0, base: d.area,
+        text: 'демонтаж старого потолка', name: 'Демонтаж старого потолка', unit: 'м²', flag: true },
+      { price: PRICES.acInterference[cls],  qty: d.ac ? 1 : 0,        base: 1,
+        text: 'кондиционер мешает монтажу', name: 'Кондиционер мешает монтажу', unit: '', flag: true, fixed: true }
     ];
   };
 
@@ -538,9 +591,9 @@ const calc = (() => {
   const breakdown = d => items(d)
     .filter(it => it.name && it.qty && !(it.priceOnly && it.price == null))
     .map(it => {
-      const qty = it.flag && it.price == null ? '' : `${num(it.base)}\u00A0${it.unit}`;   // у тумблера без цены количества нет
+      const qty = it.fixed || (it.flag && it.price == null) ? '' : `${num(it.base)}\u00A0${it.unit}`;   // у тумблера без цены количества нет
       if (it.price != null) {
-        const calc = `${qty} × ${fmt(it.price)}\u00A0₽ = ${fmt(it.price * it.base)}\u00A0₽`;
+        const calc = it.fixed ? `${fmt(it.price)}\u00A0₽` : `${qty} × ${fmt(it.price)}\u00A0₽ = ${fmt(it.price * it.base)}\u00A0₽`;   // разовая сумма — без «× количество»
         return { name: it.name, qty: calc, tail: '', text: `${it.name} · ${calc}` };
       }
       return { name: it.name, qty, tail: ' — уточним на замере', text: `${it.name}${qty ? ' · ' + qty : ''} — уточним на замере` };
@@ -594,6 +647,9 @@ const calc = (() => {
     updateClassHint(room);
     updateCanvasHint(room);
     const d = readRoom(room);
+    $('[data-light-type]', room).hidden = d.lights <= 0;       // «Обычные / Со втяжкой» — только когда светильники выбраны
+    $('[data-line-joints]', room).hidden = d.lines <= 0;       // Г- и Т-соединения — только когда есть световые линии
+    $('[data-curtain-light]', room).hidden = !(d.curtain > 0 && d.rows === 'double');   // «Подсветка в карнизе» — только у двухрядного
     $('[data-curtain-rows]', room).hidden = d.curtain <= 0;   // однорядный / двухрядный — только когда карниз выбран
     // примерная цена «от … ₽» — сумма известных цен (пока цены не заданы, это «от 0 ₽»)
     total = Math.ceil(priceRoom(d) / 100) * 100;     // округление вверх до 100 ₽
@@ -649,6 +705,14 @@ const calc = (() => {
       const label = el('label', 'segmented__item');
       label.append(radio(`canvas-${id}`, key, 'canvas', key === DEFAULT_CANVAS), el('span', '', c.label));
       canvases.appendChild(label);
+    });
+
+    // светильники: обычные / со втяжкой (по умолчанию обычные), виден только при светильниках больше 0
+    const lightTypes = $('[data-light-type]', room);
+    Object.entries(LIGHT_TYPES).forEach(([key, t]) => {
+      const label = el('label', 'segmented__item');
+      label.append(radio(`light-${id}`, key, 'lightType', key === 'normal'), el('span', '', t.label));
+      lightTypes.appendChild(label);
     });
 
     // карниз: однорядный / двухрядный (по умолчанию двухрядный), виден только при карнизе больше 0

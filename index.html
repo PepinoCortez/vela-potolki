@@ -31,7 +31,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-cyrillic.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/img/hero-2560.webp" imagesrcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w, assets/img/hero-3840.webp 3840w" imagesizes="100vw" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=204">
+  <link rel="stylesheet" href="style.css?v=205">
   <script>document.documentElement.classList.add('js')</script>
 
   <script type="application/ld+json">
@@ -643,6 +643,7 @@
                 <input class="stepper__value" type="number" inputmode="numeric" min="0" max="60" step="1" value="0" autocomplete="off" aria-label="Количество светильников">
                 <button type="button" class="stepper__btn" data-step="1" aria-label="Больше"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
               </div>
+              <div class="segmented segmented--mini" data-light-type role="radiogroup" aria-label="Тип светильников" hidden></div>
             </div>
             <div class="field-group">
               <span class="field-group__label">Световые линии, м</span>
@@ -657,6 +658,25 @@
               <div class="stepper" data-f="tracks" data-min="0" data-max="200">
                 <button type="button" class="stepper__btn" data-step="-1" aria-label="Меньше"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
                 <input class="stepper__value" type="number" inputmode="numeric" min="0" max="200" step="1" value="0" autocomplete="off" aria-label="Треки, пог. м">
+                <button type="button" class="stepper__btn" data-step="1" aria-label="Больше"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="room__steppers room__steppers--joints" data-line-joints hidden>
+            <div class="field-group">
+              <span class="field-group__label">Г-соединения</span>
+              <div class="stepper" data-f="jointsL" data-min="0" data-max="50">
+                <button type="button" class="stepper__btn" data-step="-1" aria-label="Меньше"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+                <input class="stepper__value" type="number" inputmode="numeric" min="0" max="50" step="1" value="0" autocomplete="off" aria-label="Г-соединения световых линий, шт.">
+                <button type="button" class="stepper__btn" data-step="1" aria-label="Больше"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+              </div>
+            </div>
+            <div class="field-group">
+              <span class="field-group__label">Т-соединения</span>
+              <div class="stepper" data-f="jointsT" data-min="0" data-max="50">
+                <button type="button" class="stepper__btn" data-step="-1" aria-label="Меньше"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+                <input class="stepper__value" type="number" inputmode="numeric" min="0" max="50" step="1" value="0" autocomplete="off" aria-label="Т-соединения световых линий, шт.">
                 <button type="button" class="stepper__btn" data-step="1" aria-label="Больше"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
               </div>
             </div>
@@ -691,11 +711,16 @@
             </div>
           </div>
 
+          <div class="switches" data-curtain-light hidden>
+            <label class="switch"><span class="switch__text">Подсветка в карнизе</span><input type="checkbox" data-f="curtainLight"><span class="switch__track" aria-hidden="true"></span></label>
+          </div>
+
           <p class="calc__sub">Условия на объекте</p>
           <div class="switches">
             <label class="switch"><span class="switch__text">Монтаж по плитке или керамограниту</span><input type="checkbox" data-f="tile"><span class="switch__track" aria-hidden="true"></span></label>
             <label class="switch"><span class="switch__text">Высота потолка больше 3 м</span><input type="checkbox" data-f="high"><span class="switch__track" aria-hidden="true"></span></label>
             <label class="switch"><span class="switch__text">Демонтаж старого потолка</span><input type="checkbox" data-f="dismantle"><span class="switch__track" aria-hidden="true"></span></label>
+            <label class="switch"><span class="switch__text">Кондиционер мешает монтажу</span><input type="checkbox" data-f="ac"><span class="switch__track" aria-hidden="true"></span></label>
           </div>
         </div>
       </div>
@@ -790,6 +815,6 @@
   <button class="cookie__btn" type="button">Ок</button>
 </div>
 
-<script src="main.js?v=95" defer></script>
+<script src="main.js?v=96" defer></script>
 </body>
 </html>
