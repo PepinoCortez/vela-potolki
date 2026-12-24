@@ -2,11 +2,13 @@
 
 Точка входа: index.handler
 Переменные окружения: SMTP_HOST (по умолчанию smtp.timeweb.ru), SMTP_USER, SMTP_PASSWORD, MAIL_TO,
-RELAY_URL (адрес Cloudflare Worker, который пересылает заявку в Telegram) и RELAY_SECRET (общий секрет с Worker'ом).
+GITHUB_TOKEN (fine-grained токен только на репозиторий сайта, право Contents: Read and write).
 Необязательная: EXTRA_ORIGINS (доп. адреса сайта через запятую).
-Токен бота и chat id здесь не хранятся: они лежат только в секретах Worker'а (api.telegram.org из РФ недоступен).
+В Telegram заявка идёт через GitHub: функция шлёт repository_dispatch (event_type "lead"), а workflow
+.github/workflows/lead.yml отправляет текст в бота. Токен бота и chat id лежат только в GitHub Secrets
+(TELEGRAM_TOKEN, TELEGRAM_CHAT_ID), здесь их нет (api.telegram.org из Yandex Cloud недоступен).
 
-Проверка связи с релеем (вкладка «Тестирование», тело события): {"relay_check": true}
+Проверка связи (вкладка «Тестирование», тело события): {"relay_check": true}
 """
 import base64
 import json
@@ -31,7 +33,9 @@ ALLOWED_ORIGINS = {
 ALLOWED_ORIGINS |= {o.strip().rstrip('/') for o in os.environ.get('EXTRA_ORIGINS', '').split(',') if o.strip()}
 
 CONTACTS = ('Звонок', 'WhatsApp', 'Telegram', 'MAX')
-TELEGRAM_TIMEOUT = 10      # секунд на одну попытку отправки в релей
+GITHUB_REPO = 'PepinoCortez/vela-potolki'   # репозиторий сайта: сюда уходит repository_dispatch, дальше workflow шлёт в Telegram
+GITHUB_API = 'https://api.github.com'
+TELEGRAM_TIMEOUT = 10      # секунд на одну попытку отправки в GitHub
 TELEGRAM_RETRY_DELAY = 1   # пауза перед повторной попыткой, секунд
 TELEGRAM_BUDGET = 14       # секунд на весь Telegram-канал (обе попытки и пауза): общий таймаут функции — 15
 UA = 'vela-form/1.0'
@@ -72,7 +76,7 @@ def _send_mail(text, name):
 
 def _safe(message):
     """Убирает секреты из текста перед записью в лог."""
-    for key in ('RELAY_SECRET', 'SMTP_PASSWORD'):
+    for key in ('GITHUB_TOKEN', 'SMTP_PASSWORD'):
         value = os.environ.get(key)
         if value:
             message = message.replace(value, '***')
@@ -84,29 +88,33 @@ def _describe(exc):
     if isinstance(exc, urllib.error.HTTPError):
         try:
             body = json.loads(exc.read().decode('utf-8', 'replace'))
-            detail = body.get('description') or body.get('error') or ''
-            if body.get('status'):
-                detail = f"Telegram {body['status']}: {detail}"
+            detail = body.get('message') or body.get('description') or body.get('error') or ''
         except Exception:
             detail = ''
         return _safe(f'HTTP {exc.code} {exc.reason} {detail}'.strip())
     return _safe(f'{type(exc).__name__}: {exc}')
 
 
-def _relay_request(method, payload=None, timeout=TELEGRAM_TIMEOUT):
-    url = os.environ['RELAY_URL']
-    headers = {'X-Relay-Secret': os.environ['RELAY_SECRET'], 'User-Agent': UA}
+def _github_request(method, path, payload=None, timeout=TELEGRAM_TIMEOUT):
+    """Запрос к GitHub API с токеном из GITHUB_TOKEN. Возвращает (HTTP-статус, тело как текст)."""
+    headers = {
+        'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'],
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': UA,
+    }
     data = None
     if payload is not None:
         data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
         headers['Content-Type'] = 'application/json; charset=utf-8'
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    req = urllib.request.Request(GITHUB_API + path, data=data, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode('utf-8'))
+        return resp.status, resp.read().decode('utf-8', 'replace')
 
 
 def _send_telegram(text):
-    """Telegram через релей (Cloudflare Worker): прямой api.telegram.org из РФ недоступен.
+    """Telegram через GitHub Actions: repository_dispatch (event_type «lead») запускает workflow lead.yml,
+    а он отправляет текст в бота (api.telegram.org из Yandex Cloud недоступен).
     Две попытки: при ошибке или таймауте — пауза 1 с и ещё одна. Вторая попытка не выходит за TELEGRAM_BUDGET,
     чтобы вся функция укладывалась в 15 с. Причина каждой неудачи пишется в лог."""
     started = time.time()
@@ -120,11 +128,13 @@ def _send_telegram(text):
             break
         t0 = time.time()
         try:
-            if _relay_request('POST', {'text': text}, timeout=timeout).get('ok'):
+            status, _ = _github_request('POST', f'/repos/{GITHUB_REPO}/dispatches',
+                                        {'event_type': 'lead', 'client_payload': {'text': text}}, timeout=timeout)
+            if status == 204:   # GitHub принял событие и запустит workflow
                 if attempt == 2:
                     print('Telegram: отправлено со второй попытки')
                 return
-            last = RuntimeError('релей вернул ok=false')
+            last = RuntimeError(f'GitHub ответил HTTP {status}, ожидался 204')
         except Exception as exc:
             last = exc
         print(f'Telegram: попытка {attempt} не удалась за {round((time.time() - t0) * 1000)} мс: {_describe(last)}')
@@ -132,13 +142,20 @@ def _send_telegram(text):
 
 
 def _relay_check():
-    """Диагностика из «Тестирования»: доступен ли Cloudflare и отвечает ли релей. Никаких заявок не шлёт."""
+    """Диагностика из «Тестирования»: доступен ли api.github.com и принимает ли его токен для репозитория сайта.
+    Ничего не отправляет и workflow не запускает."""
+    def reach():
+        req = urllib.request.Request(GITHUB_API + '/zen', headers={'User-Agent': UA})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status
+
+    def token():
+        status, body = _github_request('GET', f'/repos/{GITHUB_REPO}', timeout=5)
+        info = json.loads(body)
+        return {'status': status, 'repo': info.get('full_name'), 'push': (info.get('permissions') or {}).get('push')}
+
     result = {}
-    for label, fn in (
-        ('cloudflare', lambda: urllib.request.urlopen(
-            urllib.request.Request('https://www.cloudflare.com/cdn-cgi/trace', headers={'User-Agent': UA}), timeout=5).status),
-        ('relay', lambda: _relay_request('GET', timeout=5)),
-    ):
+    for label, fn in (('github', reach), ('token', token)):
         started = time.time()
         try:
             result[label] = {'ok': True, 'answer': fn(), 'ms': round((time.time() - started) * 1000)}

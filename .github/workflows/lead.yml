@@ -1,0 +1,35 @@
+# Заявка с сайта -> Telegram.
+# Облачная функция шлёт repository_dispatch (event_type: lead, client_payload.text), этот workflow отправляет текст в бота.
+# Секреты (Settings -> Secrets and variables -> Actions): TELEGRAM_TOKEN, TELEGRAM_CHAT_ID.
+# Текст заявки нигде не печатается: репозиторий публичный, логи запусков видны всем.
+name: Заявка в Telegram
+
+on:
+  repository_dispatch:
+    types: [lead]
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Отправить в Telegram
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # текст идёт через переменную окружения, а не подстановкой в команду: так он не может исполниться как код
+          LEAD_TEXT: ${{ github.event.client_payload.text }}
+        run: |
+          set +x
+          if [ -z "$LEAD_TEXT" ] || [ -z "$TELEGRAM_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "Не хватает текста заявки или секретов TELEGRAM_TOKEN / TELEGRAM_CHAT_ID"
+            exit 1
+          fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 3 --retry-delay 2 --retry-all-errors \
+            -X POST "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${LEAD_TEXT}") || true
+          echo "Ответ Telegram: HTTP ${code}"
+          [ "$code" = "200" ]
