@@ -1,0 +1,37 @@
+# Страховка к lead.yml: GitHub не даёт удалить запуск, пока он идёт, поэтому после завершения «Заявка в Telegram»
+# этот workflow удаляет завершённый запуск из истории Actions. Данных заявки здесь нет, только номер запуска.
+name: Очистка запусков заявок
+
+on:
+  workflow_run:
+    workflows: ["Заявка в Telegram"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Удалить запуск заявки
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPO: ${{ github.repository }}
+        run: |
+          set +x
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X DELETE \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${REPO}/actions/runs/${RUN_ID}") || true
+            echo "Попытка ${i}: HTTP ${code}"
+            # 204 — удалён, 404 — уже удалён
+            if [ "$code" = "204" ] || [ "$code" = "404" ]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
