@@ -664,6 +664,8 @@ const calc = (() => {
       if (r.tail) li.append(r.tail);
       return li;
     }));
+    const ar = d.area;   // «−» и «+» у площади блокируются на границах
+    $$('[data-area-step]', room).forEach(b => { b.disabled = +b.dataset.areaStep < 0 ? ar <= AREA_MIN : ar >= AREA_MAX; });
     const r = field(room, 'areaRange');
     r.style.setProperty('--fill', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
   };
@@ -742,6 +744,11 @@ const calc = (() => {
       const v = Math.round(+area.value);
       if (v >= AREA_MIN) range.value = clamp(v, AREA_MIN, AREA_MAX);
     });
+    // кнопки «−» и «+» у поля площади: шаг 1 м², от AREA_MIN до AREA_MAX
+    $$('[data-area-step]', room).forEach(b => b.addEventListener('click', () => {
+      const v = clamp((Math.round(+area.value) || AREA_MIN) + +b.dataset.areaStep, AREA_MIN, AREA_MAX);
+      area.value = v; range.value = v; compute();
+    }));
     area.addEventListener('change', () => {
       const v = clamp(Math.round(+area.value) || AREA_MIN, AREA_MIN, AREA_MAX);
       area.value = v; range.value = v; compute();
@@ -929,7 +936,7 @@ $$('.acc').forEach(item => {
     const rows = calc.breakdown();
     const data = {
       name: 'Без имени',   // имя в этой форме не спрашиваем; сервер требует непустое поле
-      phone: phone.value, contact: 'Звонок', consent: true, website: trap.value,
+      phone: phone.value, contact: $('input[name="calc-contact"]:checked', box).value, consent: true, website: trap.value,
       source: 'Калькулятор (карточка с ценой)',
       details: `Расчёт: ${calc.summary()}${rows.length ? ' | Разбивка: ' + rows.join('; ') : ''}`.slice(0, 1000),
       page: location.href

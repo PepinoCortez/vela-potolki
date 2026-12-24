@@ -947,7 +947,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .calc .field-group > .segmented, .calc .field-group > .stepper, .calc .field-group > .area-row { grid-row: 1; }
   .calc .field-group > .kind-hint { grid-row: 2; }
   .calc .field-group > .stepper { justify-self: start; height: 56px; }
-  .calc .area-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .calc .area-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-items: start; }
   .calc .area-field { width: 140px; height: 56px; }
   .calc .area-slider { margin-top: 0; }
   .calc .area-slider .range { height: 56px; }
@@ -1188,7 +1188,7 @@ html.is-kbd .calc .segmented__item input:focus-visible + span { outline: 1px sol
   .calc .pair .field-group, .calc .room > .field-group, .calc .room > fieldset { margin-bottom: 16px; }
 
   /* площадь: поле и слайдер в одну строку */
-  .calc .area-row { display: grid; grid-template-columns: 90px minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .calc .area-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: start; }
   .calc .area-field { width: 90px; height: 44px; }
   .calc .area-field input { font-size: 20px; height: 100%; padding: 0 20px 0 0; }
   .calc .area-field__unit { right: 10px; font-size: 12px; }
@@ -1839,3 +1839,25 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
 /* ===== Отзывы: ссылка на Яндекс Карты под карточками (стиль как «Рассчитать стоимость →» в «Решениях») ===== */
 .reviews__all { display: inline-block; font-size: 16px; color: var(--caramel); transition: color .4s var(--ease); }
 .reviews__all:hover { color: var(--caramel-dark); }
+
+/* ===== Калькулятор: «−» / «+» по бокам поля площади и выбор «Куда прислать смету?» в карточке цены ===== */
+.area-ctl { display: flex; align-items: center; gap: 6px; }
+.calc .area-ctl .stepper__btn { flex: none; width: 44px; height: 44px; }
+.calc .area-ctl .stepper__btn svg { width: 16px; height: 16px; }
+.calc__lead .contact-way { border: 0; padding: 0; margin: 0; min-width: 0; }
+.calc__lead .contact-way legend { margin-bottom: 8px; }
+.calc__lead .chips { display: flex; flex-wrap: nowrap; gap: 6px; }
+.calc__lead .chip { flex: 1 1 auto; }
+.calc__lead .chip > span { width: 100%; height: 40px; padding: 0 8px; justify-content: center; font-size: 14px; white-space: nowrap; }
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .calc .area-ctl { gap: 4px; }
+  .calc .area-ctl .stepper__btn { width: 34px; height: 34px; }
+  .calc .area-ctl .stepper__btn svg { width: 14px; height: 14px; }
+  .calc .area-ctl .area-field { width: 72px; }
+  .calc .area-ctl .area-field input { font-size: 18px; padding: 0 16px 0 0; }
+  .calc .area-ctl .area-field__unit { right: 8px; font-size: 11px; }
+  .calc__lead .contact-way legend { color: rgba(247, 242, 234, .6); }
+  .calc__lead .chip > span { border-color: rgba(247, 242, 234, .3); height: 36px; padding: 0 4px; font-size: 13px; }
+  .calc__lead .chip input:checked + span { background: #D9C3A5; border-color: #D9C3A5; color: #3B3029; }
+  .calc__lead .chips { gap: 4px; }
+}
