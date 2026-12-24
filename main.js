@@ -936,7 +936,7 @@ $$('.acc').forEach(item => {
     const rows = calc.breakdown();
     const data = {
       name: 'Без имени',   // имя в этой форме не спрашиваем; сервер требует непустое поле
-      phone: phone.value, contact: $('input[name="calc-contact"]:checked', box).value, consent: true, website: trap.value,
+      phone: phone.value, contact: 'Звонок', consent: true, website: trap.value,
       source: 'Калькулятор (карточка с ценой)',
       details: `Расчёт: ${calc.summary()}${rows.length ? ' | Разбивка: ' + rows.join('; ') : ''}`.slice(0, 1000),
       page: location.href
