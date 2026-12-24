@@ -31,7 +31,9 @@ ALLOWED_ORIGINS = {
 ALLOWED_ORIGINS |= {o.strip().rstrip('/') for o in os.environ.get('EXTRA_ORIGINS', '').split(',') if o.strip()}
 
 CONTACTS = ('Звонок', 'WhatsApp', 'Telegram', 'MAX')
-TELEGRAM_TIMEOUT = 4   # секунд: клиент не ждёт долго, если релей недоступен
+TELEGRAM_TIMEOUT = 10      # секунд на одну попытку отправки в релей
+TELEGRAM_RETRY_DELAY = 1   # пауза перед повторной попыткой, секунд
+TELEGRAM_BUDGET = 14       # секунд на весь Telegram-канал (обе попытки и пауза): общий таймаут функции — 15
 UA = 'vela-form/1.0'
 MSK = timezone(timedelta(hours=3))
 
@@ -104,9 +106,29 @@ def _relay_request(method, payload=None, timeout=TELEGRAM_TIMEOUT):
 
 
 def _send_telegram(text):
-    """Telegram через релей (Cloudflare Worker): прямой api.telegram.org из РФ недоступен."""
-    if not _relay_request('POST', {'text': text}).get('ok'):
-        raise RuntimeError('релей вернул ok=false')
+    """Telegram через релей (Cloudflare Worker): прямой api.telegram.org из РФ недоступен.
+    Две попытки: при ошибке или таймауте — пауза 1 с и ещё одна. Вторая попытка не выходит за TELEGRAM_BUDGET,
+    чтобы вся функция укладывалась в 15 с. Причина каждой неудачи пишется в лог."""
+    started = time.time()
+    last = None
+    for attempt in (1, 2):
+        if attempt == 2:
+            time.sleep(TELEGRAM_RETRY_DELAY)
+        timeout = min(TELEGRAM_TIMEOUT, TELEGRAM_BUDGET - (time.time() - started))
+        if timeout < 1:
+            print(f'Telegram: попытка {attempt} пропущена — не осталось времени в бюджете {TELEGRAM_BUDGET} с')
+            break
+        t0 = time.time()
+        try:
+            if _relay_request('POST', {'text': text}, timeout=timeout).get('ok'):
+                if attempt == 2:
+                    print('Telegram: отправлено со второй попытки')
+                return
+            last = RuntimeError('релей вернул ok=false')
+        except Exception as exc:
+            last = exc
+        print(f'Telegram: попытка {attempt} не удалась за {round((time.time() - t0) * 1000)} мс: {_describe(last)}')
+    raise last if last else RuntimeError('Telegram: не удалось отправить')
 
 
 def _relay_check():
