@@ -578,7 +578,7 @@ input.stepper__value:focus { box-shadow: inset 0 -1px 0 var(--accent); }
 }
 
 .reviews { display: grid; gap: 16px; margin-bottom: 40px; }
-@media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px){ .reviews { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
+@media (min-width: 900px) and (min-height: 501px), (min-width: 900px) and (orientation: portrait), (min-width: 961px){ .reviews { grid-template-columns: repeat(2, 1fr); gap: 32px; } }
 .review {
   border: 1px solid var(--line-light); border-radius: var(--radius);
   padding: 32px 28px; display: flex; flex-direction: column;
@@ -1835,3 +1835,7 @@ html.is-kbd .work-card__media:focus-visible { outline: 1px solid var(--accent); 
   .calc .room__card .room__steppers--joints { margin-top: 0; }
   .calc .room__card [data-curtain-light] { margin-top: 0; }
 }
+
+/* ===== Отзывы: ссылка на Яндекс Карты под карточками (стиль как «Рассчитать стоимость →» в «Решениях») ===== */
+.reviews__all { display: inline-block; font-size: 16px; color: var(--caramel); transition: color .4s var(--ease); }
+.reviews__all:hover { color: var(--caramel-dark); }
