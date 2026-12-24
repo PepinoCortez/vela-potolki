@@ -474,15 +474,18 @@ const calc = (() => {
   const totalEl = $('#calc-total');
   // сумма: на телефоне число плавно «докручивается» до нового значения (0,35 с); на десктопе — мгновенно
   const phoneMQ = window.matchMedia('(max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px)');
-  let shownTotal = 0, totalRaf = 0;
-  const showTotal = n => {
+  // в карточке — вилка «X – Y ₽»: X — расчёт, Y — расчёт × 1,2, оба округлены вверх до 1 000 ₽
+  let shownLo = 0, shownHi = 0, totalRaf = 0;
+  const paintRange = (lo, hi) => { totalEl.textContent = `${fmt(lo)} – ${fmt(hi)}`; };
+  const showTotal = (lo, hi) => {
     cancelAnimationFrame(totalRaf);
-    if (!phoneMQ.matches || reduceMotion || n === shownTotal) { shownTotal = n; totalEl.textContent = fmt(n); return; }
-    const from = shownTotal, t0 = performance.now(), dur = 350;
+    if (!phoneMQ.matches || reduceMotion || (lo === shownLo && hi === shownHi)) { shownLo = lo; shownHi = hi; paintRange(lo, hi); return; }
+    const fromLo = shownLo, fromHi = shownHi, t0 = performance.now(), dur = 350;
     const step = t => {
       const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      shownTotal = p < 1 ? Math.round(from + (n - from) * e) : n;
-      totalEl.textContent = fmt(shownTotal);
+      shownLo = p < 1 ? Math.round(fromLo + (lo - fromLo) * e) : lo;
+      shownHi = p < 1 ? Math.round(fromHi + (hi - fromHi) * e) : hi;
+      paintRange(shownLo, shownHi);
       if (p < 1) totalRaf = requestAnimationFrame(step);
     };
     totalRaf = requestAnimationFrame(step);
@@ -565,15 +568,15 @@ const calc = (() => {
       { price: PRICES.curtainPerMeter[d.rows][cls], qty: d.curtain, base: d.curtain,
         text: `скрытый карниз ${num(d.curtain)}\u00A0п.м, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}`, name: `Скрытый карниз, ${CURTAIN_ROWS[d.rows].label.toLowerCase()}`, unit: 'м' },
       { price: PRICES.curtainLightPerMeter[cls], qty: dbl && d.curtainLight ? 1 : 0, base: d.curtain,
-        text: 'подсветка в карнизе', name: 'Подсветка в карнизе', unit: 'м' },
+        text: 'подсветка в карнизе', name: 'Подсветка в карнизе', unit: 'м', toggle: true },
       { price: PRICES.tilePerMeter[cls],    qty: d.tile ? 1 : 0,      base: d.perimeter,
-        text: 'монтаж по плитке или керамограниту', name: 'Монтаж по плитке или керамограниту', unit: 'м по периметру' },
+        text: 'монтаж по плитке или керамограниту', name: 'Монтаж по плитке или керамограниту', unit: 'м по периметру', toggle: true },
       { price: PRICES.highCeiling[cls],     qty: d.high ? 1 : 0,      base: d.area,
-        text: 'высота потолка больше 3 м', name: 'Высота потолка больше 3 м', unit: 'м²', flag: true },
+        text: 'высота потолка больше 3 м', name: 'Высота потолка больше 3 м', unit: 'м²', flag: true, toggle: true },
       { price: PRICES.dismantling[cls],     qty: d.dismantle ? 1 : 0, base: d.area,
-        text: 'демонтаж старого потолка', name: 'Демонтаж старого потолка', unit: 'м²', flag: true },
+        text: 'демонтаж старого потолка', name: 'Демонтаж старого потолка', unit: 'м²', flag: true, toggle: true },
       { price: PRICES.acInterference[cls],  qty: d.ac ? 1 : 0,        base: 1,
-        text: 'кондиционер мешает монтажу', name: 'Кондиционер мешает монтажу', unit: '', flag: true, fixed: true }
+        text: 'кондиционер мешает монтажу', name: 'Кондиционер мешает монтажу', unit: '', flag: true, fixed: true, toggle: true }
     ];
   };
 
@@ -591,12 +594,14 @@ const calc = (() => {
   const breakdown = d => items(d)
     .filter(it => it.name && it.qty && !(it.priceOnly && it.price == null))
     .map(it => {
+      // короткая строка для карточки цены, без цен и сумм: «Название — количество», у тумблеров только название
+      const short = it.toggle ? it.name : `${it.name} — ${num(it.base)}\u00A0${it.unit}`;
       const qty = it.fixed || (it.flag && it.price == null) ? '' : `${num(it.base)}\u00A0${it.unit}`;   // у тумблера без цены количества нет
       if (it.price != null) {
         const calc = it.fixed ? `${fmt(it.price)}\u00A0₽` : `${qty} × ${fmt(it.price)}\u00A0₽ = ${fmt(it.price * it.base)}\u00A0₽`;   // разовая сумма — без «× количество»
-        return { name: it.name, qty: calc, tail: '', text: `${it.name} · ${calc}` };
+        return { name: it.name, short, qty: calc, tail: '', text: `${it.name} · ${calc}` };
       }
-      return { name: it.name, qty, tail: ' — уточним на замере', text: `${it.name}${qty ? ' · ' + qty : ''} — уточним на замере` };
+      return { name: it.name, short, qty, tail: ' — уточним на замере', text: `${it.name}${qty ? ' · ' + qty : ''} — уточним на замере` };
     });
 
   // Сводка выбранного (идёт в текст заявки)
@@ -652,16 +657,18 @@ const calc = (() => {
     $('[data-curtain-light]', room).hidden = !(d.curtain > 0 && d.rows === 'double');   // «Подсветка в карнизе» — только у двухрядного
     $('[data-curtain-rows]', room).hidden = d.curtain <= 0;   // однорядный / двухрядный — только когда карниз выбран
     // примерная цена «от … ₽» — сумма известных цен (пока цены не заданы, это «от 0 ₽»)
-    total = Math.ceil(priceRoom(d) / 100) * 100;     // округление вверх до 100 ₽
-    showTotal(total);
+    const exact = priceRoom(d);
+    total = Math.ceil(exact / 100) * 100;     // для заявки: «от N ₽», округление вверх до 100 ₽
+    // для карточки: вилка. ×1,2 считаем в копейках, чтобы 25 000 × 1,2 не превратилось в 30 000,0000001 и не округлилось до 31 000
+    const hiExact = Math.round(exact * 1.2 * 100) / 100;
+    showTotal(Math.ceil(exact / 1000) * 1000, Math.ceil(hiExact / 1000) * 1000);
 
     const rows = breakdown(d);
     bdBox.hidden = !rows.length;
     bdList.replaceChildren(...rows.map(r => {
       const li = document.createElement('li');
-      li.append(r.name + (r.qty ? ' · ' : ''));
-      if (r.qty) { const c = document.createElement('span'); c.className = 'calc__bd-sum'; c.textContent = r.qty; li.append(c); }
-      if (r.tail) li.append(r.tail);
+      const ok = document.createElement('span'); ok.className = 'calc__bd-ok'; ok.setAttribute('aria-hidden', 'true'); ok.textContent = '✓';
+      li.append(ok, ' ' + r.short);
       return li;
     }));
     const ar = d.area;   // «−» и «+» у площади блокируются на границах
