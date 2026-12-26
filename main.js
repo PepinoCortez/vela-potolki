@@ -105,6 +105,26 @@ const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = n => Math.round(n).toLocaleString('ru-RU');
 
+/* ---------- Яндекс Метрика: цели (счётчик подключён в <head>). Без счётчика или с блокировщиком ничего не происходит ---------- */
+const METRIKA_ID = 115840454;
+const goal = name => { try { if (typeof ym === 'function') ym(METRIKA_ID, 'reachGoal', name); } catch (_) {} };
+// цель по источнику формы (поле source): окно замера, финальная форма, окно заявки из портфолио
+const LEAD_GOALS = { 'Окно замера': 'lead_zamer', 'Финальная форма': 'lead_final', 'Портфолио': 'lead_portfolio', 'Калькулятор': 'lead_portfolio' };
+const leadGoal = source => { if (LEAD_GOALS[source]) goal(LEAD_GOALS[source]); goal('lead_any'); };
+
+// клики: телефон, мессенджеры, переходы к калькулятору (одним обработчиком на всю страницу)
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a');
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  const label = (a.getAttribute('aria-label') || a.textContent || '').trim();
+  if (href.startsWith('tel:')) goal('click_phone');
+  else if (href.includes('wa.me') || href.includes('whatsapp')) goal('click_whatsapp');
+  else if (href.includes('t.me')) goal('click_telegram');
+  else if (href.includes('max.ru') || href.includes('MAX_LINK') || label === 'MAX') goal('click_max');
+  else if (href === '#calculator') goal('calc_open');
+}, true);
+
 /* ---------- Кольцо фокуса только при управлении с клавиатуры ----------
    Класс is-kbd на <html> включается при Tab/стрелках/пробеле и снимается при клике мышью или касании. */
 (() => {
@@ -904,6 +924,7 @@ $$('.acc').forEach(item => {
           throw err;
         }
         // «Спасибо» — только после успешной отправки
+        leadGoal(data.source);   // цель в Метрике — только после успешной отправки
         form.classList.add('is-sent');
         status.textContent = form.dataset.successMessage || 'Спасибо! Заявка отправлена, мы свяжемся с вами';
         form.reset();
@@ -949,6 +970,7 @@ $$('.acc').forEach(item => {
       let json = null;
       try { json = await res.json(); } catch (_) {}
       if (!res.ok || !json || !json.ok) { const err = new Error((json && json.error) || res.status); err.userMessage = json && json.error; throw err; }
+      goal('lead_calc'); goal('lead_any');   // цели в Метрике — только после успешной отправки
       box.classList.add('is-sent');
       status.textContent = 'Готово! Мастер перезвонит и уточнит детали';
     } catch (err) {
