@@ -474,18 +474,16 @@ const calc = (() => {
   const totalEl = $('#calc-total');
   // сумма: на телефоне число плавно «докручивается» до нового значения (0,35 с); на десктопе — мгновенно
   const phoneMQ = window.matchMedia('(max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px)');
-  // в карточке — вилка «X – Y ₽»: X — расчёт, Y — расчёт × 1,2, оба округлены вверх до 1 000 ₽
-  let shownLo = 0, shownHi = 0, totalRaf = 0;
-  const paintRange = (lo, hi) => { totalEl.textContent = `${fmt(lo)} – ${fmt(hi)}`; };
-  const showTotal = (lo, hi) => {
+  // в карточке — «от X ₽», X округлён вверх до 1 000 ₽; на телефоне число плавно «докручивается» (0,35 с)
+  let shownTotal = 0, totalRaf = 0;
+  const showTotal = n => {
     cancelAnimationFrame(totalRaf);
-    if (!phoneMQ.matches || reduceMotion || (lo === shownLo && hi === shownHi)) { shownLo = lo; shownHi = hi; paintRange(lo, hi); return; }
-    const fromLo = shownLo, fromHi = shownHi, t0 = performance.now(), dur = 350;
+    if (!phoneMQ.matches || reduceMotion || n === shownTotal) { shownTotal = n; totalEl.textContent = fmt(n); return; }
+    const from = shownTotal, t0 = performance.now(), dur = 350;
     const step = t => {
       const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      shownLo = p < 1 ? Math.round(fromLo + (lo - fromLo) * e) : lo;
-      shownHi = p < 1 ? Math.round(fromHi + (hi - fromHi) * e) : hi;
-      paintRange(shownLo, shownHi);
+      shownTotal = p < 1 ? Math.round(from + (n - from) * e) : n;
+      totalEl.textContent = fmt(shownTotal);
       if (p < 1) totalRaf = requestAnimationFrame(step);
     };
     totalRaf = requestAnimationFrame(step);
@@ -659,9 +657,7 @@ const calc = (() => {
     // примерная цена «от … ₽» — сумма известных цен (пока цены не заданы, это «от 0 ₽»)
     const exact = priceRoom(d);
     total = Math.ceil(exact / 100) * 100;     // для заявки: «от N ₽», округление вверх до 100 ₽
-    // для карточки: вилка. ×1,2 считаем в копейках, чтобы 25 000 × 1,2 не превратилось в 30 000,0000001 и не округлилось до 31 000
-    const hiExact = Math.round(exact * 1.2 * 100) / 100;
-    showTotal(Math.ceil(exact / 1000) * 1000, Math.ceil(hiExact / 1000) * 1000);
+    showTotal(Math.ceil(exact / 1000) * 1000);   // для карточки: вверх до 1 000 ₽
 
     const rows = breakdown(d);
     bdBox.hidden = !rows.length;
